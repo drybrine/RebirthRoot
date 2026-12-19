@@ -276,6 +276,7 @@ public final class EngineManager {
         if (current == null || starting) return;
         starting = true;
         startedOrStarting = true;
+        DeviceProfile profile = DeviceProfile.current();
         logText = "";
         rootAchieved = false;
         failed = false;
@@ -292,8 +293,12 @@ public final class EngineManager {
             try {
                 if (current.isPwnStageAlive()) {
                     error = "Previous attempt is still running — reboot required";
+                } else if (profile == null) {
+                    error = "No root profile for this device/kernel";
+                } else if (!profile.hasExploitProfile()) {
+                    error = "This device profile is not enabled in this build";
                 } else {
-                    installAsset(current, "pwn_stage", EXPLOIT_PATH);
+                    installAsset(current, profile.exploitAsset, EXPLOIT_PATH);
                     installAsset(current, "root_payload", PAYLOAD_PATH);
                     installAsset(current, "rebirth_su", SU_HELPER_PATH);
                     actuallyStarted = current.startExploit(EXPLOIT_PATH, PAYLOAD_PATH, pendingPasses);
@@ -474,16 +479,21 @@ public final class EngineManager {
         }
         if (prepareRunning || starting) return;
         prepareRunning = true;
+        DeviceProfile profile = DeviceProfile.current();
         diagnosticsText = "Installing bundled engine files…";
         notifyUi();
         io.execute(() -> {
             String result;
             try {
-                installAsset(current, "pwn_stage", EXPLOIT_PATH);
-                installAsset(current, "root_payload", PAYLOAD_PATH);
-                installAsset(current, "rebirth_su", SU_HELPER_PATH);
-                result = "Installed exploit, root payload and SU helper under /data/local/tmp.\n" +
-                        "Run checks to verify permissions.";
+                if (profile == null || !profile.hasExploitProfile()) {
+                    result = "No enabled exploit profile for this device/kernel; pwn_stage was not installed.";
+                } else {
+                    installAsset(current, profile.exploitAsset, EXPLOIT_PATH);
+                    installAsset(current, "root_payload", PAYLOAD_PATH);
+                    installAsset(current, "rebirth_su", SU_HELPER_PATH);
+                    result = "Installed " + profile.id + ", root payload and SU helper under /data/local/tmp.\n" +
+                            "Run checks to verify permissions.";
+                }
             } catch (Throwable t) {
                 result = "Install failed: " + t;
             }

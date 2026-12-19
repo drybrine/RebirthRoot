@@ -129,6 +129,7 @@ public class MainActivity extends AppCompatActivity {
     };
     private boolean reducingLoad;
     private boolean handoffInProgress;
+    private boolean surveyRunning;
 
     private String suManagerId = "auto";
     private String suCustomPackage = "";
@@ -231,6 +232,112 @@ public class MainActivity extends AppCompatActivity {
         b.deviceSelinux.setText(selinuxState);
     }
 
+    private void renderDeviceProfile() {
+        DeviceProfile profile = DeviceProfile.current();
+        int green = ContextCompat.getColor(this, R.color.success_green);
+        int red = ContextCompat.getColor(this, R.color.nothing_red_bright);
+        int primary = ContextCompat.getColor(this, R.color.text_primary);
+        b.deviceProfile.setTextColor(primary);
+        if (profile == null) {
+            b.deviceProfile.setText("Unsupported kernel");
+            b.deviceProfile.setTextColor(red);
+            b.deviceProfileDetail.setText("No profile matches this device and kernel.");
+        } else if (!profile.hasExploitProfile()) {
+            b.deviceProfile.setText(profile.label + " · survey only");
+            b.deviceProfileDetail.setText("Profile recognized; root support is not enabled in this build.");
+        } else {
+            b.deviceProfile.setText(profile.label);
+            b.deviceProfile.setTextColor(green);
+            b.deviceProfileDetail.setText("Device and kernel profile matched.");
+        }
+    }
+
+    private void collectDeviceSurvey() {
+        if (surveyRunning) return;
+        surveyRunning = true;
+        b.btnDeviceSurvey.setEnabled(false);
+        b.btnDeviceSurvey.setText("Collecting…");
+        final String command =
+                "echo '## id'; id; " +
+                "echo '## selinux'; getenforce; " +
+                "echo '## uname'; uname -a; " +
+                "echo '## version'; cat /proc/version; " +
+                "echo '## cmdline'; cat /proc/cmdline 2>&1; " +
+                "echo '## sysctls'; for f in /proc/sys/kernel/io_uring_disabled " +
+                "/proc/sys/kernel/kptr_restrict /proc/sys/kernel/randomize_va_space " +
+                "/proc/sys/kernel/unprivileged_userns_clone /proc/sys/net/core/optmem_max " +
+                "/proc/sys/kernel/yama/ptrace_scope; do printf '%s=' \"$f\"; " +
+                "cat \"$f\" 2>&1; done; " +
+                "echo '## status'; grep -E '^(Uid|Gid|Groups|CapEff|Seccomp):' /proc/self/status; " +
+                "echo '## cpu features'; grep -m1 '^Features' /proc/cpuinfo; " +
+                "echo '## slabinfo'; grep -E '^(skbuff_fclone_cache|skbuff_head_cache|" +
+                "kmalloc-(1k|2k|512|256)) ' /proc/slabinfo 2>&1; " +
+                "echo '## btf'; wc -c /sys/kernel/btf/vmlinux 2>&1; " +
+                "sha256sum /sys/kernel/btf/vmlinux 2>&1; " +
+                "echo '## kallsyms'; head -3 /proc/kallsyms; " +
+                "echo '## boot'; getprop ro.boot.verifiedbootstate; " +
+                "getprop ro.boot.flash.locked; " +
+                "echo '## binaries'; ls -lZ /system/bin/ueventd /system/bin/su 2>&1";
+        readinessExecutor.execute(() -> {
+            StringBuilder out = new StringBuilder();
+            out.append("RebirthRoot device survey\n");
+            out.append("timestamp=").append(new java.util.Date()).append('\n');
+            out.append("app=").append(BuildConfig.VERSION_NAME)
+                    .append(" (").append(BuildConfig.VERSION_CODE).append(")\n");
+            out.append("manufacturer=").append(Build.MANUFACTURER).append('\n');
+            out.append("device=").append(Build.DEVICE).append('\n');
+            out.append("model=").append(Build.MODEL).append('\n');
+            out.append("product=").append(Build.PRODUCT).append('\n');
+            out.append("display=").append(Build.DISPLAY).append('\n');
+            out.append("fingerprint=").append(Build.FINGERPRINT).append('\n');
+            out.append("hardware=").append(Build.HARDWARE).append('\n');
+            out.append("board=").append(Build.BOARD).append('\n');
+            out.append("android=").append(Build.VERSION.RELEASE)
+                    .append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
+            out.append("security_patch=").append(Build.VERSION.SECURITY_PATCH).append('\n');
+            out.append("abi=").append(TextUtils.join(",", Build.SUPPORTED_ABIS)).append('\n');
+            out.append("java_os_version=").append(System.getProperty("os.version")).append('\n');
+            DeviceProfile profile = DeviceProfile.current();
+            out.append("profile=").append(profile == null ? "none" : profile.id).append('\n');
+            out.append("profile_exploit_enabled=")
+                    .append(profile != null && profile.hasExploitProfile()).append('\n');
+            out.append("\n# shell via Shizuku\n");
+            if (engine.hasService()) {
+                out.append(engine.runShellCommandBlocking(command));
+            } else {
+                out.append("engine_service=unavailable; start Shizuku and allow RebirthRoot access, then retry.\n");
+            }
+            final String text = out.toString();
+            main.post(() -> {
+                if (b == null) return;
+                surveyRunning = false;
+                b.btnDeviceSurvey.setEnabled(true);
+                b.btnDeviceSurvey.setText("Copy device survey");
+                showSurveyDialog(text);
+            });
+        });
+    }
+
+    private void showSurveyDialog(String text) {
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("RebirthRoot device survey")
+                .setMessage(text)
+                .setNegativeButton("Close", null)
+                .setPositiveButton("Copy", (d, which) -> {
+                    ClipboardManager clipboard =
+                            (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (clipboard != null) {
+                        clipboard.setPrimaryClip(ClipData.newPlainText(
+                                "RebirthRoot device survey", text));
+                        Toast.makeText(this, "Device survey copied", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .create();
+        dialog.show();
+        TextView message = dialog.findViewById(android.R.id.message);
+        if (message != null) message.setTextIsSelectable(true);
+    }
+
     private void setupSuManagerUi() {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_item, SuManagerSupport.LABELS);
@@ -276,6 +383,7 @@ public class MainActivity extends AppCompatActivity {
         b.headerGithub.setOnClickListener(v -> openUrl(REPO_URL));
         b.btnAboutGithub.setOnClickListener(v ->
                 openUrl(REPO_URL));
+        b.btnDeviceSurvey.setOnClickListener(v -> collectDeviceSurvey());
         b.aboutRepoText.setOnClickListener(v ->
                 openUrl(REPO_URL));
         b.tabHome.setOnClickListener(v -> {
@@ -394,6 +502,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void beginRun() {
+        DeviceProfile profile = DeviceProfile.current();
+        if (profile == null || !profile.hasExploitProfile()) {
+            Toast.makeText(this, "No enabled root profile for this device", Toast.LENGTH_SHORT).show();
+            return;
+        }
         runActive = true;
         runDone = false;
         runSuccess = false;
@@ -536,6 +649,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void renderAll() {
         if (b == null) return;
+        renderDeviceProfile();
         renderTabs();
         renderRootStatusCard();
         renderShizukuState();
@@ -797,6 +911,7 @@ public class MainActivity extends AppCompatActivity {
         int neutral = ContextCompat.getColor(this, R.color.text_secondary);
         int red = ContextCompat.getColor(this, R.color.nothing_red_bright);
         int primary = ContextCompat.getColor(this, R.color.text_primary);
+        DeviceProfile profile = DeviceProfile.current();
         b.readinessCard.setVisibility(rootDetected ? View.GONE : View.VISIBLE);
         boolean ready = false;
         int color = neutral;
@@ -816,6 +931,14 @@ public class MainActivity extends AppCompatActivity {
             message = "Already rooted";
             detail = "A root session is active. Use Unroot & Reboot to start over.";
             color = green;
+        } else if (profile == null) {
+            message = "No root profile";
+            detail = "This device and kernel are not supported by this app build.";
+            color = red;
+        } else if (!profile.hasExploitProfile()) {
+            message = "Profile not enabled";
+            detail = profile.label + " is recognized, but root support is not enabled in this build.";
+            color = red;
         } else if (runActive) {
             message = "Exploit running";
             detail = "Keep the phone idle until the attempt completes.";
@@ -931,9 +1054,11 @@ public class MainActivity extends AppCompatActivity {
         b.btnExploit.setStrokeWidth(active ? 0 : dp(1.5f));
         b.btnExploit.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this,
                 active ? R.color.nothing_red : R.color.stroke)));
+        DeviceProfile profile = DeviceProfile.current();
         boolean canExploitAnyway = readinessChecked && !readyToExploit
                 && !rootDetected && !runActive && !runDone && !failedThisBoot
-                && !pwnStageAlive && engine.hasService() && rootProbeStarted;
+                && !pwnStageAlive && engine.hasService() && rootProbeStarted
+                && profile != null && profile.hasExploitProfile();
         b.btnExploitAnyway.setVisibility(canExploitAnyway ? View.VISIBLE : View.GONE);
         b.btnExploitAnyway.setEnabled(canExploitAnyway);
         // Killing background apps only helps once the boot settle wait is over and CPU
@@ -969,6 +1094,9 @@ public class MainActivity extends AppCompatActivity {
         boolean readyDone = rootDetected || readyToExploit;
         boolean exploitDone = rootDetected;
         boolean handoffDone = rootDetected && engine.isKernelSuLoaded();
+        DeviceProfile profile = DeviceProfile.current();
+        boolean exploitAllowed = profile != null && profile.hasExploitProfile();
+        String profileState = profile == null ? "Unsupported" : "Survey only";
 
         boolean readyVisible = b.readinessCard.getVisibility() == View.VISIBLE;
         boolean exploitVisible = b.stepExploitCard.getVisibility() == View.VISIBLE;
@@ -977,11 +1105,13 @@ public class MainActivity extends AppCompatActivity {
         applyStep(b.step1Badge, b.step1State, number, true, shizukuDone, !shizukuDone,
                 shizukuDone ? "Connected" : "Needed");
         applyStep(b.step2Badge, b.step2State, number, readyVisible, readyDone,
-                shizukuDone && !readyDone,
-                readyDone ? "Ready" : (readinessChecked ? "Waiting" : "Checking…"));
+                shizukuDone && !readyDone && exploitAllowed,
+                readyDone ? "Ready" : (!exploitAllowed ? profileState
+                        : (readinessChecked ? "Waiting" : "Checking…")));
         applyStep(b.step3Badge, b.step3State, number, exploitVisible, exploitDone,
-                readyDone && !exploitDone,
-                runActive ? "Running" : (exploitDone ? "Rooted" : "Waiting"));
+                readyDone && !exploitDone && exploitAllowed,
+                exploitDone ? "Rooted" : (!exploitAllowed ? profileState
+                        : (runActive ? "Running" : "Waiting")));
         applyStep(b.step4Badge, b.step4State, number, true, handoffDone,
                 exploitDone && !handoffDone,
                 handoffDone ? "Assigned" : (rootDetected ? "Ready" : "Waiting"));
