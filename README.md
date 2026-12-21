@@ -20,7 +20,7 @@ Release: **v1.3.1** (versionCode 12)
 
 ## What's new in v1.3.1
 
-- **Corrected 143466 readiness** — an immediate after-boot test at ~27 s failed; after the 120 s settle it succeeded. 143466 now uses the same boot-settle and CPU-load readiness gate as 143204.
+- **Corrected 143466 readiness** — an immediate after-boot test at ~27 s failed, and later even settled runs can miss depending on slab reclaim; 143466 now uses the same boot-settle and CPU-load readiness gate as 143204 as a mitigation, not a guarantee.
 - **Exploit method selector** — directly below the Root status card. Choose **CVE-2026-143466 — new method — boot settle required** or **CVE-2026-143204 — old method — wait time + load settle required**.
 - **Method-aware steps** — the readiness form and exploit step follow the selection.
 - **Dual bundled engines** — the selected method's asset is installed through the same Shizuku service; 143466 is bundled as `pwn_stage_143466`.
