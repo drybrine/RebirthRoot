@@ -10,9 +10,9 @@ enum RootMethod {
     CVE_2026_143466(
             "cve_2026_143466",
             "CVE-2026-143466",
-            "new method — no wait time",
-            "IPv6_ADDRFORM UAF. Safe no-Oops write. Starts immediately: no boot wait time and no CPU-load gate.",
-            false),
+            "new method — boot settle required",
+            "IPv6_ADDRFORM UAF. Safe no-Oops write. Wait for the 120 s boot settle before starting; early boot can break slab reclaim.",
+            true),
     CVE_2026_143204(
             "cve_2026_143204",
             "CVE-2026-143204",

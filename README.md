@@ -1,7 +1,7 @@
 # <img src="docs/icon.png" width="28" height="28" alt="RebirthRoot app icon"> RebirthRoot
 
 In-memory Android root front end built with Shizuku and optional KernelSU-compatible SU-manager handoff.  
-Release: **v1.3** (versionCode 11)
+Release: **v1.3.1** (versionCode 12)
 
 ## Interface
 
@@ -18,16 +18,17 @@ Release: **v1.3** (versionCode 11)
   </tr>
 </table>
 
-## What's new in v1.3
+## What's new in v1.3.1
 
-- **Exploit method selector** — directly below the Root status card. Choose **CVE-2026-143466 — new method — no wait time** or **CVE-2026-143204 — old method — wait time + load settle required**.
-- **Method-aware steps** — the readiness form and exploit step follow the selection. 143466 shows **No wait / No gate** and enables immediately; 143204 keeps the 120 s boot-settle and CPU-load gates.
+- **Corrected 143466 readiness** — an immediate after-boot test at ~27 s failed; after the 120 s settle it succeeded. 143466 now uses the same boot-settle and CPU-load readiness gate as 143204.
+- **Exploit method selector** — directly below the Root status card. Choose **CVE-2026-143466 — new method — boot settle required** or **CVE-2026-143204 — old method — wait time + load settle required**.
+- **Method-aware steps** — the readiness form and exploit step follow the selection.
 - **Dual bundled engines** — the selected method's asset is installed through the same Shizuku service; 143466 is bundled as `pwn_stage_143466`.
 - **Durable engine logging** — the Shizuku service fsyncs `/data/local/tmp/rebirthroot/last_engine.log` line by line for after-crash diagnosis.
 
 - **Guided Steps flow** — Shizuku access, Device readiness, Run the exploit, Assign root to a manager. Completed steps get a green check, the active step is highlighted, and finished sections are hidden when root is live.
 - **Live root status** — the top card reports Rooted / Not rooted and offers **Unroot & Reboot**.
-- **Device readiness** — 143204 keeps the boot-settle (120 s) and CPU-load gates with a **Reduce CPU load** action. 143466 has no wait or load gate and shows **No wait / No gate** instead.
+- **Device readiness** — both methods use the boot-settle (120 s) and CPU-load gates with a **Reduce CPU load** action.
 - **Rooted state awareness** — when already rooted, the readiness and exploit steps disappear and the flow goes straight to the SU-manager handoff.
 - **SU-manager handoff** — select KernelSU Next, KernelSU, BakaSU, ReSukiSU or another installed manager inside the Assign root step. The manager's `libksud.so late-load` and `su_compat` handoff run from there.
 - **Inline Root terminal** — shown as a bottom tab when rooted. Tap the terminal, type at the `$` prompt and press the keyboard's Send arrow. Quick commands stay in the strip above; each command currently runs in a fresh root shell.
@@ -44,7 +45,7 @@ Release: **v1.3** (versionCode 11)
 
 ## Supported root methods
 
-- **CVE-2026-143466 — new method, default.** IPv6_ADDRFORM TCP UAF with the safe no-Oops write. No boot wait time and no CPU-load gate.
+- **CVE-2026-143466 — new method, default.** IPv6_ADDRFORM TCP UAF with the safe no-Oops write. Wait for the 120 s boot settle and let CPU load settle before starting.
 - **CVE-2026-143204 — old method.** Use-After-Rebirth TCP UAF. Wait 120 s after boot and wait for CPU load to settle before starting.
 
 The selector sits immediately after the Root status card. The visible steps and
@@ -92,7 +93,7 @@ The kernel source used for the offsets is the exact NothingOSS commit in the cre
 
 1. Download `RebirthRoot.apk` from [Releases](https://github.com/xplicit-dev/RebirthRoot/releases) and install it.
 2. Start Shizuku and allow access to RebirthRoot (Step 1).
-3. Choose a root method directly under the Root status card (default: **CVE-2026-143466 — no wait**), then wait for **Device readiness** to reach **Ready to exploit** (Step 2).
+3. Choose a root method directly under the Root status card (default: **CVE-2026-143466**), then wait for **Device readiness** to reach **Ready to exploit** (Step 2).
 4. Tap **Exploit** (Step 3). If it is not ready yet, the **Exploit anyway** dialog explains the risk. A failed attempt requires a reboot.
 5. In **Assign root to a manager** (Step 4), choose the SU manager and tap **Assign root**.
 6. Once rooted, open **Root terminal** from the bottom tab to type commands.

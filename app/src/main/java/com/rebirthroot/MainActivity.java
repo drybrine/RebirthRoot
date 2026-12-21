@@ -1072,7 +1072,7 @@ public class MainActivity extends AppCompatActivity {
                 "Current:\n" +
                 "• Boot settle: " + bootSeconds + " / 120 s\n" +
                 "• CPU load: " + loadText + "\n\n" +
-                "The Use-After-Rebirth trigger is timing-sensitive. Higher CPU load and a busy boot reduce the chance of success. Starting now may fail and require a reboot.";
+                "This root method is timing-sensitive. Higher CPU load and a busy boot reduce the chance of success. Starting now may fail and require a reboot.";
         new AlertDialog.Builder(this)
                 .setTitle("Exploit anyway?")
                 .setMessage(message)
