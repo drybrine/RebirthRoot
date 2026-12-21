@@ -6,7 +6,7 @@ interface IRebirthService {
     String getIdentity() = 2;
     String getDiagnostics() = 3;
     boolean writeFile(String path, int offset, in byte[] data, boolean last) = 4;
-    boolean startExploit(String exploitPath, String payloadPath, int passes) = 5;
+    boolean startExploit(String exploitPath, String payloadPath, int passes, String method) = 5;
     String getLog() = 6;
     boolean isRunning() = 7;
     int getExitCode() = 8;

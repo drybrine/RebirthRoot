@@ -67,12 +67,17 @@ public class MainActivity extends AppCompatActivity {
     private static final long MIN_BOOT_AGE_MS = 120_000L;
     private static final String REPO_URL = "https://github.com/xplicit-dev/RebirthRoot";
 
-    private static final String EXPLOIT_SCRIPT =
-            "# RebirthRoot engine\n" +
+    private static final String EXPLOIT_SCRIPT_143204 =
+            "# RebirthRoot engine — CVE-2026-143204\n" +
             "$ export REBIRTH_PASSES=" + PASSES + "\n" +
             "$ export REBIRTH_PAYLOAD_PATH=/data/local/tmp/rebirthroot/root_payload\n" +
             "$ export REBIRTH_MARKER_PATH=/data/local/tmp/ROOTED_FLAG\n" +
             "$ export REBIRTH_EXIT_ON_FAIL=1\n" +
+            "$ /data/local/tmp/rebirthroot/pwn_stage\n\n";
+    private static final String EXPLOIT_SCRIPT_143466 =
+            "# RebirthRoot engine — CVE-2026-143466\n" +
+            "$ export UAR466_SAFE_WAIT_MAP=1\n" +
+            "$ export UAR466_PAYLOAD_PATH=/data/local/tmp/rebirthroot/root_payload\n" +
             "$ /data/local/tmp/rebirthroot/pwn_stage\n\n";
 
     private ActivityMainBinding b;
@@ -134,6 +139,7 @@ public class MainActivity extends AppCompatActivity {
     private String suManagerId = "auto";
     private String suCustomPackage = "";
     private String resolvedManagerPackage;
+    private RootMethod rootMethod = RootMethod.DEFAULT;
 
     private final StringBuilder terminalBuffer = new StringBuilder();
     private String lastEngineLog = "";
@@ -173,10 +179,14 @@ public class MainActivity extends AppCompatActivity {
             suManagerId = "auto";
         }
         suCustomPackage = prefs.getString("su_custom_package", "");
+        rootMethod = RootMethod.fromId(
+                prefs.getString("root_method", RootMethod.DEFAULT.id));
 
         engine = EngineManager.get(this);
         setupDevice();
         setupSuManagerUi();
+        setupRootMethodUi();
+        engine.setSelectedMethod(rootMethod.id);
         setupActions();
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -364,6 +374,41 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void setupRootMethodUi() {
+        b.spinnerRootMethod.setAdapter(new RootMethodAdapter());
+        b.spinnerRootMethod.setSelection(RootMethod.indexOf(rootMethod.id), false);
+        b.spinnerRootMethod.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (runActive) return;
+                RootMethod selected = RootMethod.ALL[position];
+                if (selected == rootMethod) return;
+                rootMethod = selected;
+                prefs.edit().putString("root_method", selected.id).apply();
+                engine.setSelectedMethod(selected.id);
+                readinessChecked = false;
+                requestReadinessCheck();
+                renderAll();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+    }
+
+    private void renderRootMethodCard() {
+        int neutral = ContextCompat.getColor(this, R.color.text_secondary);
+        int green = ContextCompat.getColor(this, R.color.success_green);
+        b.methodDescription.setText(rootMethod.description);
+        b.methodDescription.setTextColor(rootMethod.requiresBootSettle ? neutral : green);
+        b.spinnerRootMethod.setEnabled(!runActive);
+        int wanted = RootMethod.indexOf(rootMethod.id);
+        if (b.spinnerRootMethod.getSelectedItemPosition() != wanted) {
+            b.spinnerRootMethod.setSelection(wanted, false);
+        }
+    }
+
     private void setupActions() {
         b.btnShizukuAccess.setOnClickListener(v -> handleShizukuAccess());
         b.btnSuPick.setOnClickListener(v -> showSuAppPicker());
@@ -503,8 +548,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void beginRun() {
         DeviceProfile profile = DeviceProfile.current();
-        if (profile == null || !profile.hasExploitProfile()) {
-            Toast.makeText(this, "No enabled root profile for this device", Toast.LENGTH_SHORT).show();
+        if (profile == null || !profile.supportsMethod(rootMethod.id)) {
+            Toast.makeText(this, "Selected root method is not enabled for this device",
+                    Toast.LENGTH_SHORT).show();
             return;
         }
         runActive = true;
@@ -515,7 +561,8 @@ public class MainActivity extends AppCompatActivity {
         resolvedManagerPackage = SuManagerSupport.resolvePackage(this, suManagerId, suCustomPackage);
 
         terminalBuffer.append(buildDeviceLogHeader());
-        terminalBuffer.append(EXPLOIT_SCRIPT);
+        terminalBuffer.append(rootMethod == RootMethod.CVE_2026_143466
+                ? EXPLOIT_SCRIPT_143466 : EXPLOIT_SCRIPT_143204);
         terminalBuffer.append("# SU manager: ")
                 .append(resolvedManagerPackage == null ? "none detected" : resolvedManagerPackage)
                 .append("\n");
@@ -526,6 +573,7 @@ public class MainActivity extends AppCompatActivity {
         b.terminalStatus.setText("Starting");
         updateTerminalText(true);
         showTerminal();
+        engine.setSelectedMethod(rootMethod.id);
         engine.startExploit(PASSES);
         renderAll();
     }
@@ -547,6 +595,7 @@ public class MainActivity extends AppCompatActivity {
                 "# Android: " + Build.VERSION.RELEASE
                 + " (API " + Build.VERSION.SDK_INT + ")\n" +
                 "# Kernel: " + System.getProperty("os.version") + "\n" +
+                "# Method: " + rootMethod.shortName + " — " + rootMethod.tagline + "\n" +
                 "# ABI: " + abi + "\n" +
                 "# SELinux: " + selinuxState + "\n" +
                 "# SU manager: " + manager + "\n" +
@@ -652,6 +701,7 @@ public class MainActivity extends AppCompatActivity {
         renderDeviceProfile();
         renderTabs();
         renderRootStatusCard();
+        renderRootMethodCard();
         renderShizukuState();
         renderSuStatus();
         renderCustomManagerRow();
@@ -912,21 +962,34 @@ public class MainActivity extends AppCompatActivity {
         int red = ContextCompat.getColor(this, R.color.nothing_red_bright);
         int primary = ContextCompat.getColor(this, R.color.text_primary);
         DeviceProfile profile = DeviceProfile.current();
+        boolean waitGated = rootMethod.requiresBootSettle;
         b.readinessCard.setVisibility(rootDetected ? View.GONE : View.VISIBLE);
         boolean ready = false;
         int color = neutral;
         String message = "Checking phone readiness…";
-        String detail = "Reading boot time and CPU load…";
+        String detail = waitGated
+                ? "Reading boot time and CPU load…"
+                : "No boot wait time and no CPU-load gate for this method.";
         float limit = cpuLoadLimit();
         long bootSeconds = Math.min(SystemClock.elapsedRealtime() / 1000L,
                 MIN_BOOT_AGE_MS / 1000L);
         String loadText = load1 < 0f ? "—" : String.format(Locale.US, "%.1f", load1);
-        b.readinessBootValue.setText(bootSeconds + "s");
-        b.readinessBootValue.setTextColor(bootSeconds >= 120 ? green : primary);
-        b.readinessBootSub.setText("120s required");
-        b.readinessCpuValue.setText(loadText);
-        b.readinessCpuValue.setTextColor(load1 < 0f ? primary : (load1 > limit ? red : green));
-        b.readinessCpuSub.setText(String.format(Locale.US, "limit %.1f", limit));
+        if (waitGated) {
+            b.readinessBootValue.setText(bootSeconds + "s");
+            b.readinessBootValue.setTextColor(bootSeconds >= 120 ? green : primary);
+            b.readinessBootSub.setText("120s required");
+            b.readinessCpuValue.setText(loadText);
+            b.readinessCpuValue.setTextColor(load1 < 0f ? primary
+                    : (load1 > limit ? red : green));
+            b.readinessCpuSub.setText(String.format(Locale.US, "limit %.1f", limit));
+        } else {
+            b.readinessBootValue.setText("No wait");
+            b.readinessBootValue.setTextColor(green);
+            b.readinessBootSub.setText("starts immediately");
+            b.readinessCpuValue.setText("No gate");
+            b.readinessCpuValue.setTextColor(green);
+            b.readinessCpuSub.setText("load is not checked");
+        }
         if (rootDetected) {
             message = "Already rooted";
             detail = "A root session is active. Use Unroot & Reboot to start over.";
@@ -935,9 +998,10 @@ public class MainActivity extends AppCompatActivity {
             message = "No root profile";
             detail = "This device and kernel are not supported by this app build.";
             color = red;
-        } else if (!profile.hasExploitProfile()) {
-            message = "Profile not enabled";
-            detail = profile.label + " is recognized, but root support is not enabled in this build.";
+        } else if (!profile.supportsMethod(rootMethod.id)) {
+            message = "Method unavailable";
+            detail = profile.label + " does not support " + rootMethod.shortName
+                    + " in this build.";
             color = red;
         } else if (runActive) {
             message = "Exploit running";
@@ -952,7 +1016,9 @@ public class MainActivity extends AppCompatActivity {
             color = red;
         } else if (!readinessChecked) {
             message = "Checking phone readiness…";
-            detail = "Reading boot time and CPU load…";
+            detail = waitGated
+                    ? "Reading boot time and CPU load…"
+                    : "No boot wait time and no CPU-load gate for this method.";
         } else if (pwnStageAlive) {
             message = "Reboot required";
             detail = "A previous exploit process is still running. Reboot before trying again.";
@@ -963,18 +1029,20 @@ public class MainActivity extends AppCompatActivity {
         } else if (!rootProbeStarted) {
             message = "Checking phone readiness…";
             detail = "Detecting the current root state.";
-        } else if (SystemClock.elapsedRealtime() < MIN_BOOT_AGE_MS) {
+        } else if (waitGated && SystemClock.elapsedRealtime() < MIN_BOOT_AGE_MS) {
             message = "Waiting for boot to settle";
             detail = "Android is completing post-boot work. Exploit will enable when the settle period ends.";
-        } else if (load1 < 0f) {
+        } else if (waitGated && load1 < 0f) {
             message = "CPU load unavailable";
             detail = "Could not read CPU load through Shizuku. Check the connection.";
-        } else if (load1 > limit) {
+        } else if (waitGated && load1 > limit) {
             message = "Waiting for CPU load to settle";
             detail = "CPU load is above the recommended limit.";
         } else {
             message = "Ready to exploit";
-            detail = "Device is idle. Tap Exploit and leave the phone untouched.";
+            detail = waitGated
+                    ? "Device is idle. Tap Exploit and leave the phone untouched."
+                    : "No wait required. Tap Exploit to run " + rootMethod.shortName + ".";
             color = green;
             ready = true;
         }
@@ -986,6 +1054,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void confirmExploitAnyway() {
+        if (!rootMethod.requiresBootSettle) {
+            beginRun();
+            return;
+        }
         float limit = cpuLoadLimit();
         long bootSeconds = Math.min(SystemClock.elapsedRealtime() / 1000L,
                 MIN_BOOT_AGE_MS / 1000L);
@@ -1055,15 +1127,17 @@ public class MainActivity extends AppCompatActivity {
         b.btnExploit.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this,
                 active ? R.color.nothing_red : R.color.stroke)));
         DeviceProfile profile = DeviceProfile.current();
-        boolean canExploitAnyway = readinessChecked && !readyToExploit
+        boolean canExploitAnyway = rootMethod.requiresBootSettle
+                && readinessChecked && !readyToExploit
                 && !rootDetected && !runActive && !runDone && !failedThisBoot
                 && !pwnStageAlive && engine.hasService() && rootProbeStarted
-                && profile != null && profile.hasExploitProfile();
+                && profile != null && profile.supportsMethod(rootMethod.id);
         b.btnExploitAnyway.setVisibility(canExploitAnyway ? View.VISIBLE : View.GONE);
         b.btnExploitAnyway.setEnabled(canExploitAnyway);
         // Killing background apps only helps once the boot settle wait is over and CPU
         // load is the thing holding the run back.
-        boolean loadIsBlocking = SystemClock.elapsedRealtime() >= MIN_BOOT_AGE_MS
+        boolean loadIsBlocking = rootMethod.requiresBootSettle
+                && SystemClock.elapsedRealtime() >= MIN_BOOT_AGE_MS
                 && load1 > cpuLoadLimit();
         boolean canReduceLoad = canExploitAnyway && loadIsBlocking;
         b.btnReduceLoad.setVisibility(canReduceLoad ? View.VISIBLE : View.GONE);
@@ -1095,8 +1169,11 @@ public class MainActivity extends AppCompatActivity {
         boolean exploitDone = rootDetected;
         boolean handoffDone = rootDetected && engine.isKernelSuLoaded();
         DeviceProfile profile = DeviceProfile.current();
-        boolean exploitAllowed = profile != null && profile.hasExploitProfile();
-        String profileState = profile == null ? "Unsupported" : "Survey only";
+        boolean exploitAllowed = profile != null && profile.supportsMethod(rootMethod.id);
+        boolean waitGated = rootMethod.requiresBootSettle;
+        String profileState = profile == null ? "Unsupported" : "Unavailable";
+        b.step2Title.setText(waitGated ? "Device readiness" : "No wait required");
+        b.step3Title.setText("Run " + rootMethod.shortName);
 
         boolean readyVisible = b.readinessCard.getVisibility() == View.VISIBLE;
         boolean exploitVisible = b.stepExploitCard.getVisibility() == View.VISIBLE;
@@ -1106,7 +1183,7 @@ public class MainActivity extends AppCompatActivity {
                 shizukuDone ? "Connected" : "Needed");
         applyStep(b.step2Badge, b.step2State, number, readyVisible, readyDone,
                 shizukuDone && !readyDone && exploitAllowed,
-                readyDone ? "Ready" : (!exploitAllowed ? profileState
+                readyDone ? (waitGated ? "Ready" : "No wait") : (!exploitAllowed ? profileState
                         : (readinessChecked ? "Waiting" : "Checking…")));
         applyStep(b.step3Badge, b.step3State, number, exploitVisible, exploitDone,
                 readyDone && !exploitDone && exploitAllowed,
@@ -1696,6 +1773,41 @@ public class MainActivity extends AppCompatActivity {
             pkg.setEllipsize(TextUtils.TruncateAt.END);
             texts.addView(pkg);
             row.addView(texts);
+            return row;
+        }
+    }
+
+    private final class RootMethodAdapter extends BaseAdapter {
+        @Override public int getCount() { return RootMethod.ALL.length; }
+        @Override public RootMethod getItem(int position) { return RootMethod.ALL[position]; }
+        @Override public long getItemId(int position) { return position; }
+
+        @Override
+        public View getView(int position, View convertView, ViewGroup parent) {
+            RootMethod method = getItem(position);
+            LinearLayout row = new LinearLayout(MainActivity.this);
+            row.setOrientation(LinearLayout.VERTICAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(4), dp(5), dp(4), dp(5));
+            row.setMinimumHeight(dp(44));
+
+            TextView title = new TextView(MainActivity.this);
+            title.setText(method.shortName);
+            title.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.text_primary));
+            title.setTextSize(14);
+            title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            title.setSingleLine(true);
+            title.setEllipsize(TextUtils.TruncateAt.END);
+            row.addView(title);
+
+            TextView tagline = new TextView(MainActivity.this);
+            tagline.setText(method.tagline);
+            tagline.setTextColor(ContextCompat.getColor(MainActivity.this,
+                    R.color.text_secondary));
+            tagline.setTextSize(11);
+            tagline.setSingleLine(true);
+            tagline.setEllipsize(TextUtils.TruncateAt.END);
+            row.addView(tagline);
             return row;
         }
     }

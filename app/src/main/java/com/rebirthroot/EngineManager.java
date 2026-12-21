@@ -57,6 +57,7 @@ public final class EngineManager {
     private volatile boolean starting;
     private volatile boolean startRequested;
     private volatile int pendingPasses = 4;
+    private volatile String selectedMethodId = RootMethod.DEFAULT.id;
     private volatile boolean running;
     private volatile int exitCode = Integer.MIN_VALUE;
     private volatile String logText = "";
@@ -263,6 +264,10 @@ public final class EngineManager {
         performStart();
     }
 
+    public void setSelectedMethod(String methodId) {
+        selectedMethodId = RootMethod.fromId(methodId).id;
+    }
+
     private boolean isServiceBusy() {
         try {
             return service != null && service.isRunning();
@@ -277,6 +282,7 @@ public final class EngineManager {
         starting = true;
         startedOrStarting = true;
         DeviceProfile profile = DeviceProfile.current();
+        final String methodId = RootMethod.fromId(selectedMethodId).id;
         logText = "";
         rootAchieved = false;
         failed = false;
@@ -295,13 +301,15 @@ public final class EngineManager {
                     error = "Previous attempt is still running — reboot required";
                 } else if (profile == null) {
                     error = "No root profile for this device/kernel";
-                } else if (!profile.hasExploitProfile()) {
-                    error = "This device profile is not enabled in this build";
+                } else if (!profile.supportsMethod(methodId)) {
+                    error = "This root method is not enabled for this device/kernel";
                 } else {
-                    installAsset(current, profile.exploitAsset, EXPLOIT_PATH);
+                    installAsset(current, profile.exploitAssetForMethod(methodId),
+                            EXPLOIT_PATH);
                     installAsset(current, "root_payload", PAYLOAD_PATH);
                     installAsset(current, "rebirth_su", SU_HELPER_PATH);
-                    actuallyStarted = current.startExploit(EXPLOIT_PATH, PAYLOAD_PATH, pendingPasses);
+                    actuallyStarted = current.startExploit(
+                            EXPLOIT_PATH, PAYLOAD_PATH, pendingPasses, methodId);
                     if (!actuallyStarted) error = "Engine refused to start";
                 }
             } catch (Throwable t) {
@@ -406,12 +414,22 @@ public final class EngineManager {
 
     private void analyzeLog() {
         String text = logText;
+        boolean method466 = RootMethod.CVE_2026_143466.id.equals(selectedMethodId);
         rootAchieved = text.contains("PWN_SUCCESS");
         quarantined = text.contains("QUARANTINE")
                 || text.contains("STAGEA_INVALID")
                 || text.contains("STAGEA_POST_FAILED");
+        boolean method466Failed = method466
+                && (text.contains("cred/slide leak failed")
+                || text.contains("bad slide")
+                || text.contains("bad mapping")
+                || text.contains("map failed")
+                || text.contains("no cred")
+                || text.contains("cap write missed all pages")
+                || text.contains("selinux write did not land")
+                || text.contains("ptrace handoff failed"));
         failed = !rootAchieved && (text.contains("STEP_ALL_FAILED")
-                || text.contains("PWN_FAILED") || quarantined);
+                || text.contains("PWN_FAILED") || quarantined || method466Failed);
         stage1Done = text.contains("STAGEA_READY");
 
         int rootIndex = text.lastIndexOf("STEP_ROOT");
@@ -436,6 +454,15 @@ public final class EngineManager {
 
         if (rootAchieved) {
             phaseLine = "Root achieved";
+        } else if (failed) {
+            phaseLine = "Exploit failed";
+        } else if (method466) {
+            if (text.contains("[SAFE] ptrace handoff")) phaseLine = "Root handoff";
+            else if (text.contains("[SAFE] cap_eff=")) phaseLine = "Capability write";
+            else if (text.contains("[SAFE] candidate pages")) phaseLine = "Writing capabilities";
+            else if (text.contains("[S] mapped=")) phaseLine = "Socket mapping";
+            else if (text.contains("[S] cred=")) phaseLine = "Credential / KASLR leak";
+            else if (startedOrStarting && text.trim().isEmpty()) phaseLine = "Exploit starting";
         } else if (quarantined) {
             phaseLine = "Quarantined — reboot required";
         } else if (text.contains("STEP_ALL_FAILED")) {
@@ -485,13 +512,18 @@ public final class EngineManager {
         io.execute(() -> {
             String result;
             try {
-                if (profile == null || !profile.hasExploitProfile()) {
+                String methodId = RootMethod.fromId(selectedMethodId).id;
+                String asset = profile == null ? null
+                        : profile.exploitAssetForMethod(methodId);
+                if (profile == null || asset == null || asset.isEmpty()) {
                     result = "No enabled exploit profile for this device/kernel; pwn_stage was not installed.";
                 } else {
-                    installAsset(current, profile.exploitAsset, EXPLOIT_PATH);
+                    installAsset(current, asset, EXPLOIT_PATH);
                     installAsset(current, "root_payload", PAYLOAD_PATH);
                     installAsset(current, "rebirth_su", SU_HELPER_PATH);
-                    result = "Installed " + profile.id + ", root payload and SU helper under /data/local/tmp.\n" +
+                    result = "Installed " + profile.id + " / "
+                            + RootMethod.fromId(methodId).shortName
+                            + ", root payload and SU helper under /data/local/tmp.\n" +
                             "Run checks to verify permissions.";
                 }
             } catch (Throwable t) {

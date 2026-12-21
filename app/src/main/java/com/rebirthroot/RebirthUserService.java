@@ -9,6 +9,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileDescriptor;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -30,6 +31,7 @@ public class RebirthUserService extends IRebirthService.Stub {
     private Thread readerThread;
     private volatile boolean running;
     private volatile int exitCode = Integer.MIN_VALUE;
+    private FileOutputStream logFileOut;
 
     public RebirthUserService() {
     }
@@ -176,7 +178,8 @@ public class RebirthUserService extends IRebirthService.Stub {
     }
 
     @Override
-    public boolean startExploit(String exploitPath, String payloadPath, int passes) {
+    public boolean startExploit(String exploitPath, String payloadPath, int passes,
+                                String method) {
         synchronized (lock) {
             if (running && process != null && process.isAlive()) return false;
             File exploit = new File(exploitPath);
@@ -188,15 +191,41 @@ public class RebirthUserService extends IRebirthService.Stub {
             synchronized (logBuffer) {
                 logBuffer.setLength(0);
             }
+            if (logFileOut != null) {
+                try { logFileOut.close(); } catch (Throwable ignored) {}
+                logFileOut = null;
+            }
+            try {
+                logFileOut = new FileOutputStream(
+                        "/data/local/tmp/rebirthroot/last_engine.log", false);
+            } catch (Throwable ignored) {
+            }
             exitCode = Integer.MIN_VALUE;
             try {
                 ProcessBuilder builder = new ProcessBuilder(exploitPath);
                 builder.directory(new File("/data/local/tmp"));
                 builder.redirectErrorStream(true);
-                builder.environment().put("REBIRTH_PASSES", Integer.toString(clampPasses(passes)));
-                builder.environment().put("REBIRTH_PAYLOAD_PATH", payloadPath);
-                builder.environment().put("REBIRTH_MARKER_PATH", "/data/local/tmp/ROOTED_FLAG");
-                builder.environment().put("REBIRTH_EXIT_ON_FAIL", "1");
+                String methodId = RootMethod.fromId(method).id;
+                if (logFileOut != null) {
+                    try {
+                        logFileOut.write(("# method=" + methodId
+                                + " path=" + exploitPath + "\n")
+                                .getBytes(StandardCharsets.UTF_8));
+                        logFileOut.getFD().sync();
+                    } catch (Throwable ignored) {
+                    }
+                }
+                if (RootMethod.CVE_2026_143466.id.equals(methodId)) {
+                    builder.environment().put("UAR466_SAFE_WAIT_MAP", "1");
+                    builder.environment().put("UAR466_PAYLOAD_PATH", payloadPath);
+                } else {
+                    builder.environment().put("REBIRTH_PASSES",
+                            Integer.toString(clampPasses(passes)));
+                    builder.environment().put("REBIRTH_PAYLOAD_PATH", payloadPath);
+                    builder.environment().put("REBIRTH_MARKER_PATH",
+                            "/data/local/tmp/ROOTED_FLAG");
+                    builder.environment().put("REBIRTH_EXIT_ON_FAIL", "1");
+                }
                 final Process p = builder.start();
                 process = p;
                 running = true;
@@ -221,6 +250,14 @@ public class RebirthUserService extends IRebirthService.Stub {
                 synchronized (logBuffer) {
                     logBuffer.append(line).append('\n');
                 }
+                FileOutputStream fileOut = logFileOut;
+                if (fileOut != null) {
+                    try {
+                        fileOut.write((line + "\n").getBytes(StandardCharsets.UTF_8));
+                        fileOut.getFD().sync();
+                    } catch (Throwable ignored) {
+                    }
+                }
             }
         } catch (Throwable ignored) {
         }
@@ -230,6 +267,11 @@ public class RebirthUserService extends IRebirthService.Stub {
             exitCode = -1;
         }
         running = false;
+        FileOutputStream fileOut = logFileOut;
+        if (fileOut != null) {
+            try { fileOut.close(); } catch (Throwable ignored) {}
+            logFileOut = null;
+        }
     }
 
     @Override

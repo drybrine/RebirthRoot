@@ -143,6 +143,65 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- Exploit method selector -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/methodCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    app:cardBackgroundColor="@color/surface"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/stroke"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            style="@style/CardEyebrow"
+                            android:text="Exploit method" />
+
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:layout_marginTop="8dp">
+
+                            <Spinner
+                                android:id="@+id/spinnerRootMethod"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:background="@drawable/bg_input"
+                                android:dropDownVerticalOffset="4dp"
+                                android:paddingStart="14dp"
+                                android:paddingEnd="38dp"
+                                android:popupBackground="@drawable/bg_popup"
+                                android:spinnerMode="dropdown" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="end|center_vertical"
+                                android:layout_marginEnd="14dp"
+                                android:clickable="false"
+                                android:focusable="false"
+                                android:importantForAccessibility="no"
+                                android:text="▾"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="16sp" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/methodDescription"
+                            style="@style/CardBody"
+                            android:layout_marginTop="8dp"
+                            android:text="No boot wait time and no CPU-load gate for this method." />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
                 <TextView
                     style="@style/CardEyebrow"
                     android:layout_marginStart="4dp"
@@ -243,6 +302,7 @@
                                 android:text="2" />
 
                             <TextView
+                                android:id="@+id/step2Title"
                                 style="@style/StepTitle"
                                 android:text="Device readiness" />
 
@@ -408,6 +468,7 @@
                                 android:text="3" />
 
                             <TextView
+                                android:id="@+id/step3Title"
                                 style="@style/StepTitle"
                                 android:text="Run the exploit" />
 

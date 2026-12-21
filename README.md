@@ -1,7 +1,7 @@
 # <img src="docs/icon.png" width="28" height="28" alt="RebirthRoot app icon"> RebirthRoot
 
 In-memory Android root front end built with Shizuku and optional KernelSU-compatible SU-manager handoff.  
-Release: **v1.1** (versionCode 9)
+Release: **v1.3** (versionCode 11)
 
 ## Interface
 
@@ -18,11 +18,16 @@ Release: **v1.1** (versionCode 9)
   </tr>
 </table>
 
-## What's new in v1.1
+## What's new in v1.3
+
+- **Exploit method selector** — directly below the Root status card. Choose **CVE-2026-143466 — new method — no wait time** or **CVE-2026-143204 — old method — wait time + load settle required**.
+- **Method-aware steps** — the readiness form and exploit step follow the selection. 143466 shows **No wait / No gate** and enables immediately; 143204 keeps the 120 s boot-settle and CPU-load gates.
+- **Dual bundled engines** — the selected method's asset is installed through the same Shizuku service; 143466 is bundled as `pwn_stage_143466`.
+- **Durable engine logging** — the Shizuku service fsyncs `/data/local/tmp/rebirthroot/last_engine.log` line by line for after-crash diagnosis.
 
 - **Guided Steps flow** — Shizuku access, Device readiness, Run the exploit, Assign root to a manager. Completed steps get a green check, the active step is highlighted, and finished sections are hidden when root is live.
 - **Live root status** — the top card reports Rooted / Not rooted and offers **Unroot & Reboot**.
-- **Device readiness** — boot-settle (120 s) and CPU-load gates with a **Reduce CPU load** action. The Exploit button enables only when ready; **Exploit anyway** opens a caution dialog for soft-wait states.
+- **Device readiness** — 143204 keeps the boot-settle (120 s) and CPU-load gates with a **Reduce CPU load** action. 143466 has no wait or load gate and shows **No wait / No gate** instead.
 - **Rooted state awareness** — when already rooted, the readiness and exploit steps disappear and the flow goes straight to the SU-manager handoff.
 - **SU-manager handoff** — select KernelSU Next, KernelSU, BakaSU, ReSukiSU or another installed manager inside the Assign root step. The manager's `libksud.so late-load` and `su_compat` handoff run from there.
 - **Inline Root terminal** — shown as a bottom tab when rooted. Tap the terminal, type at the `$` prompt and press the keyboard's Send arrow. Quick commands stay in the strip above; each command currently runs in a fresh root shell.
@@ -37,13 +42,21 @@ Release: **v1.1** (versionCode 9)
 - Kernel: `5.10.252-android12-9-00029-g6315c5776365-ab15925896`
 - ABI: arm64-v8a; bootloader locked; no flashing
 
+## Supported root methods
+
+- **CVE-2026-143466 — new method, default.** IPv6_ADDRFORM TCP UAF with the safe no-Oops write. No boot wait time and no CPU-load gate.
+- **CVE-2026-143204 — old method.** Use-After-Rebirth TCP UAF. Wait 120 s after boot and wait for CPU load to settle before starting.
+
+The selector sits immediately after the Root status card. The visible steps and
+readiness values are populated from the selected method.
+
 ## CVE: CVE-2026-143204 (Use-After-Rebirth TCP UAF)
 
 CVE-2026-143204 is one of the **Use-After-Rebirth (UAR)** bugs in the Linux TCP/IP stack, reported by Hyunwoo Kim (@v4bel) and published on oss-security in December 2026. UAR covers cases where a socket is reused after its role or address family changes while old state remains reachable.
 
 For CVE-2026-143204, the `listen() + shutdown() + connect()` and `connect() + connect(AF_UNSPEC) + listen()` role transitions can leave stale request-child state. The public Ubuntu PoC exploits one consequence of this: a **use-after-free in the out-of-order queue**. Upstream commit `8cc3aef0cb19` records the socket state when it is unhashed and blocks these transitions.
 
-The separate `CVE-2026-143466` (`IPV6_ADDRFORM`) variant is not used by RebirthRoot.
+RebirthRoot also supports the separate `CVE-2026-143466` (`IPV6_ADDRFORM`) method; see **Supported root methods** above.
 
 - Public research and PoC: https://github.com/V4bel/UAR
 - Report: https://www.openwall.com/lists/oss-security/2026/12/09/12
@@ -79,7 +92,7 @@ The kernel source used for the offsets is the exact NothingOSS commit in the cre
 
 1. Download `RebirthRoot.apk` from [Releases](https://github.com/xplicit-dev/RebirthRoot/releases) and install it.
 2. Start Shizuku and allow access to RebirthRoot (Step 1).
-3. Wait for **Device readiness** to reach **Ready to exploit** (Step 2).
+3. Choose a root method directly under the Root status card (default: **CVE-2026-143466 — no wait**), then wait for **Device readiness** to reach **Ready to exploit** (Step 2).
 4. Tap **Exploit** (Step 3). If it is not ready yet, the **Exploit anyway** dialog explains the risk. A failed attempt requires a reboot.
 5. In **Assign root to a manager** (Step 4), choose the SU manager and tap **Assign root**.
 6. Once rooted, open **Root terminal** from the bottom tab to type commands.
