@@ -1,7 +1,7 @@
 # <img src="docs/icon.png" width="28" height="28" alt="RebirthRoot app icon"> RebirthRoot
 
 In-memory Android root front end built with Shizuku and optional KernelSU-compatible SU-manager handoff.  
-Release: **v1.3.3** (versionCode 14)
+Release: **v1.3.4** (versionCode 15)
 
 ## Interface
 
@@ -18,7 +18,12 @@ Release: **v1.3.3** (versionCode 14)
   </tr>
 </table>
 
-## What's new in v1.3.3
+## What's new in v1.3.4
+
+- **Merged Device info card at the top** — the separate Root Status hero card is gone. Device info (model, Android, kernel, ABI, SELinux, profile) now sits at the top.
+- **Root status in the Device info card** — large “Rooted” / “Not rooted” text and the “Unroot & Reboot” button are inside the same card.
+
+## v1.3.3
 
 - **No-wait method hides readiness card** — when CVE-2026-143466 is selected, the “No wait required” card is hidden entirely and the remaining steps renumber automatically. CVE-2026-143204 still shows its readiness card.
 - **Deterministic cred/slide leak** — forcing an `rss_stat` trigger event after arming tracefs removes the quiet-post-boot failure where `kmem_cache_alloc` was never enabled. Tracefs state is also cleaned on cred-leak failure.
