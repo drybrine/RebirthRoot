@@ -80,7 +80,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:cardBackgroundColor="@color/surface"
-                    app:cardCornerRadius="18dp"
+                    app:cardCornerRadius="16dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/stroke"
                     app:strokeWidth="1dp">
@@ -89,7 +89,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="16dp">
+                        android:padding="11dp">
 
                         <TextView
                             style="@style/CardEyebrow"
@@ -98,19 +98,19 @@
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="6dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <View
                                 android:id="@+id/statusDot"
-                                android:layout_width="9dp"
-                                android:layout_height="9dp"
+                                android:layout_width="7dp"
+                                android:layout_height="7dp"
                                 android:background="@drawable/bg_status_dot" />
 
                             <TextView
                                 style="@style/CardEyebrow"
-                                android:layout_marginStart="8dp"
+                                android:layout_marginStart="6dp"
                                 android:text="Root status" />
                         </LinearLayout>
 
@@ -118,30 +118,30 @@
                             android:id="@+id/rootStatusTitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            android:layout_marginTop="2dp"
                             android:fontFamily="sans-serif-medium"
                             android:text="Checking…"
                             android:textColor="@color/text_secondary"
-                            android:textSize="34sp" />
+                            android:textSize="22sp" />
 
                         <TextView
                             android:id="@+id/rootStatusDetail"
                             style="@style/CardBody"
-                            android:layout_marginTop="2dp"
+                            android:layout_marginTop="1dp"
                             android:text="Detecting root status"
-                            android:textSize="13sp" />
+                            android:textSize="12sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnUnrootReboot"
                             style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
-                            android:minHeight="46dp"
+                            android:layout_marginTop="8dp"
+                            android:minHeight="38dp"
                             android:text="Unroot &amp; Reboot"
                             android:textAllCaps="false"
                             android:textColor="@color/nothing_red_bright"
-                            android:textSize="14sp"
+                            android:textSize="12sp"
                             android:visibility="gone"
                             app:cornerRadius="14dp"
                             app:strokeColor="@color/nothing_red" />
@@ -149,21 +149,21 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:layout_marginTop="16dp"
+                            android:layout_marginTop="10dp"
                             android:background="@color/stroke" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="4dp"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="84dp"
+                                android:layout_width="76dp"
                                 android:layout_height="wrap_content"
                                 android:text="Model"
                                 android:textColor="@color/text_muted"
-                                android:textSize="12sp" />
+                                android:textSize="11sp" />
 
                             <TextView
                                 android:id="@+id/deviceModel"
@@ -172,21 +172,21 @@
                                 android:layout_weight="1"
                                 android:text="—"
                                 android:textColor="@color/text_primary"
-                                android:textSize="12sp" />
+                                android:textSize="11sp" />
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="4dp"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="84dp"
+                                android:layout_width="76dp"
                                 android:layout_height="wrap_content"
                                 android:text="Android"
                                 android:textColor="@color/text_muted"
-                                android:textSize="12sp" />
+                                android:textSize="11sp" />
 
                             <TextView
                                 android:id="@+id/deviceAndroid"
@@ -195,21 +195,21 @@
                                 android:layout_weight="1"
                                 android:text="—"
                                 android:textColor="@color/text_primary"
-                                android:textSize="12sp" />
+                                android:textSize="11sp" />
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="4dp"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="84dp"
+                                android:layout_width="76dp"
                                 android:layout_height="wrap_content"
                                 android:text="Kernel"
                                 android:textColor="@color/text_muted"
-                                android:textSize="12sp" />
+                                android:textSize="11sp" />
 
                             <TextView
                                 android:id="@+id/deviceKernel"
@@ -217,24 +217,24 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:fontFamily="monospace"
-                                android:lineSpacingExtra="2dp"
+                                android:lineSpacingExtra="1dp"
                                 android:text="—"
                                 android:textColor="@color/text_primary"
-                                android:textSize="11sp" />
+                                android:textSize="10sp" />
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="4dp"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="84dp"
+                                android:layout_width="76dp"
                                 android:layout_height="wrap_content"
                                 android:text="ABI"
                                 android:textColor="@color/text_muted"
-                                android:textSize="12sp" />
+                                android:textSize="11sp" />
 
                             <TextView
                                 android:id="@+id/deviceAbi"
@@ -243,21 +243,21 @@
                                 android:layout_weight="1"
                                 android:text="—"
                                 android:textColor="@color/text_primary"
-                                android:textSize="12sp" />
+                                android:textSize="11sp" />
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="4dp"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="84dp"
+                                android:layout_width="76dp"
                                 android:layout_height="wrap_content"
                                 android:text="SELinux"
                                 android:textColor="@color/text_muted"
-                                android:textSize="12sp" />
+                                android:textSize="11sp" />
 
                             <TextView
                                 android:id="@+id/deviceSelinux"
@@ -266,21 +266,21 @@
                                 android:layout_weight="1"
                                 android:text="—"
                                 android:textColor="@color/text_primary"
-                                android:textSize="12sp" />
+                                android:textSize="11sp" />
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="4dp"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="84dp"
+                                android:layout_width="76dp"
                                 android:layout_height="wrap_content"
                                 android:text="Profile"
                                 android:textColor="@color/text_muted"
-                                android:textSize="12sp" />
+                                android:textSize="11sp" />
 
                             <TextView
                                 android:id="@+id/deviceProfile"
@@ -289,29 +289,29 @@
                                 android:layout_weight="1"
                                 android:text="Checking…"
                                 android:textColor="@color/text_primary"
-                                android:textSize="12sp" />
+                                android:textSize="11sp" />
                         </LinearLayout>
 
                         <TextView
                             android:id="@+id/deviceProfileDetail"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="2dp"
                             android:text=""
                             android:textColor="@color/text_muted"
-                            android:textSize="11sp" />
+                            android:textSize="10sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnDeviceSurvey"
                             style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:minHeight="44dp"
+                            android:layout_marginTop="7dp"
+                            android:minHeight="34dp"
                             android:text="Copy device survey"
                             android:textAllCaps="false"
                             android:textColor="@color/text_primary"
-                            android:textSize="13sp"
+                            android:textSize="12sp"
                             app:cornerRadius="14dp"
                             app:strokeColor="@color/stroke" />
                     </LinearLayout>

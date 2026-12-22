@@ -680,6 +680,12 @@ public class MainActivity extends AppCompatActivity {
             rootDetected = true;
             rootStatusDetail = engine.isKernelSuLoaded()
                     ? "KernelSU active" : "Root shell available";
+            // The SELinux write succeeded before PWN_SUCCESS; refresh the
+            // diagnostics-backed label so the Device info card does not keep
+            // the pre-root "Enforcing" value.
+            selinuxState = "Permissive";
+            diagnosticsRequested = false;
+            engine.runDiagnostics();
         } else {
             failedThisBoot = true;
             prefs.edit().putLong("failed_boot_wall",

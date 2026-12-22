@@ -1,7 +1,7 @@
 # <img src="docs/icon.png" width="28" height="28" alt="RebirthRoot app icon"> RebirthRoot
 
 In-memory Android root front end built with Shizuku and optional KernelSU-compatible SU-manager handoff.  
-Release: **v1.3.4** (versionCode 15)
+Release: **v1.3.5** (versionCode 16)
 
 ## Interface
 
@@ -18,7 +18,11 @@ Release: **v1.3.4** (versionCode 15)
   </tr>
 </table>
 
-## What's new in v1.3.4
+## What's new in v1.3.5
+
+- **Compacted Device info card** — smaller padding, tighter row spacing, 22sp Root status, smaller field text and slimmer Unroot / Copy device survey buttons.
+
+## v1.3.4
 
 - **Merged Device info card at the top** — the separate Root Status hero card is gone. Device info (model, Android, kernel, ABI, SELinux, profile) now sits at the top.
 - **Root status in the Device info card** — large “Rooted” / “Not rooted” text and the “Unroot & Reboot” button are inside the same card.
