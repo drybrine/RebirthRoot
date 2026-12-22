@@ -963,7 +963,11 @@ public class MainActivity extends AppCompatActivity {
         int primary = ContextCompat.getColor(this, R.color.text_primary);
         DeviceProfile profile = DeviceProfile.current();
         boolean waitGated = rootMethod.requiresBootSettle;
-        b.readinessCard.setVisibility(rootDetected ? View.GONE : View.VISIBLE);
+        // Methods with no readiness gate should not show a "No wait required"
+        // card at all. Hidden cards are skipped by renderSteps() numbering.
+        b.readinessCard.setVisibility(
+                rootDetected || !rootMethod.requiresBootSettle
+                        ? View.GONE : View.VISIBLE);
         boolean ready = false;
         int color = neutral;
         String message = "Checking phone readiness…";
