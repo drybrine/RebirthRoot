@@ -20,7 +20,7 @@ enum RootMethod {
             "Use-After-Rebirth UAF. Requires the 120 s boot-settle and CPU-load gate.",
             true);
 
-    static final RootMethod DEFAULT = CVE_2026_143466;
+    static final RootMethod DEFAULT = CVE_2026_143204;
     static final RootMethod[] ALL = values();
 
     final String id;

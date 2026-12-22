@@ -14,6 +14,8 @@ final class DeviceProfile {
             "5.10.252-android12-9-00029-g6315c5776365-ab15925896";
     static final String TETRIS_KERNEL =
             "6.1.162-android14-11-g65896c4edca1-ab15242664";
+    static final String X6879_KERNEL =
+            "6.1.157-android14-11-ga8b0b542991e-ab15601211";
 
     static final DeviceProfile PONG = new DeviceProfile(
             "pong-b41-261014-1615",
@@ -34,6 +36,16 @@ final class DeviceProfile {
             "profiles/tetris-b41-261028-1606/pwn_stage",
             null,
             false);
+
+    static final DeviceProfile X6879 = new DeviceProfile(
+            "infinix-x6879-160sp10",
+            "Infinix Note 60 5G — X6879",
+            "Infinix-X6879",
+            "X6879-16.3.0.160SP10",
+            X6879_KERNEL,
+            "pwn_stage",
+            null,
+            true);
 
     final String id;
     final String label;
@@ -62,6 +74,8 @@ final class DeviceProfile {
         String kernel = System.getProperty("os.version", "");
         if (PONG_KERNEL.equals(kernel) && matchesDevice("Pong")) return PONG;
         if (TETRIS_KERNEL.equals(kernel) && matchesDevice("Tetris")) return TETRIS;
+        if (X6879_KERNEL.equals(kernel) &&
+                (matchesDevice("Infinix-X6879") || matchesDevice("x6879"))) return X6879;
         return null;
     }
 
