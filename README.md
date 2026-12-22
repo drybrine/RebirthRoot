@@ -25,45 +25,18 @@ It supports two exploit methods:
 
 ## What's new in v1.2
 
-- Restored the separate **Root status** card at the top and moved **Device info** back below the steps under the Info heading.
-- Kept the compact **22sp** Root status text and compact device-card spacing/buttons from v1.3.5.
-- Renamed **Tested on** to **Supported devices** and added the CVE-template porting quote with links.
-- Updated README, app descriptions and GitHub description to state both supported exploit methods and their gates.
-
-Historical internal development notes:
-
-## v1.3.5
-
-- **Compacted Device info card** — smaller padding, tighter row spacing, 22sp Root status, smaller field text and slimmer Unroot / Copy device survey buttons.
-
-## v1.3.4
-
-- **Merged Device info card at the top** — the separate Root Status hero card is gone. Device info (model, Android, kernel, ABI, SELinux, profile) now sits at the top.
-- **Root status in the Device info card** — large “Rooted” / “Not rooted” text and the “Unroot & Reboot” button are inside the same card.
-
-## v1.3.3
-
-- **No-wait method hides readiness card** — when CVE-2026-143466 is selected, the “No wait required” card is hidden entirely and the remaining steps renumber automatically. CVE-2026-143204 still shows its readiness card.
-- **Deterministic cred/slide leak** — forcing an `rss_stat` trigger event after arming tracefs removes the quiet-post-boot failure where `kmem_cache_alloc` was never enabled. Tracefs state is also cleaned on cred-leak failure.
-
-### v1.3.2
-
-- **PFN-verified 143466 reclaim** — the engine now proves that a mapped parent page is owned by the UDS spray using tracefs `mm_page_alloc` PFNs before closing a child. No blind page sweep.
-- **No 120 s wait for 143466** — independent socket-based `memstart` calibration and continuous oracle resprays catch pages as the parent slabs are freed. 10/10 clean early-boot runs succeeded (process started at uptime 16–21 s).
-- **Exploit method selector** — directly below the Root status card. Choose **CVE-2026-143466 — new method — no wait** or **CVE-2026-143204 — old method — wait time + load settle required**.
-- **Method-aware steps** — the readiness form and exploit step follow the selection.
-- **Dual bundled engines** — the selected method's asset is installed through the same Shizuku service; 143466 is bundled as `pwn_stage_143466`.
-- **Durable engine logging** — the Shizuku service fsyncs `/data/local/tmp/rebirthroot/last_engine.log` line by line for after-crash diagnosis.
-
-- **Guided Steps flow** — Shizuku access, Device readiness, Run the exploit, Assign root to a manager. Completed steps get a green check, the active step is highlighted, and finished sections are hidden when root is live.
-- **Live root status** — the top card reports Rooted / Not rooted and offers **Unroot & Reboot**.
-- **Device readiness** — 143466 starts immediately; 143204 uses the 120 s boot-settle and CPU-load gates with a **Reduce CPU load** action.
-- **Rooted state awareness** — when already rooted, the readiness and exploit steps disappear and the flow goes straight to the SU-manager handoff.
-- **SU-manager handoff** — select KernelSU Next, KernelSU, BakaSU, ReSukiSU or another installed manager inside the Assign root step. The manager's `libksud.so late-load` and `su_compat` handoff run from there.
-- **Inline Root terminal** — shown as a bottom tab when rooted. Tap the terminal, type at the `$` prompt and press the keyboard's Send arrow. Quick commands stay in the strip above; each command currently runs in a fresh root shell.
-- **Device info in the log** — the device model, Android/API, kernel, ABI, SELinux state, selected manager and app version are prepended to the exploit log.
-- **Reliability updates** — up to 8 race passes, failed-boot state persists until reboot, and an active/leftover `pwn_stage` blocks another attempt.
-- **minSdk 30** — installs on Android 11+; the exploit itself is still kernel-specific and only validated on the tested kernel below.
+- **Two exploit methods, selectable in-app** — CVE-2026-143466 (new, default) needs **no boot settle or CPU-load gate**; CVE-2026-143204 (old) requires the **120 s boot-settle + CPU-load gate**. The readiness/steps UI follows the selected method.
+- **PFN-verified CVE-2026-143466 reclaim** — tracefs `mm_page_alloc` PFNs prove that a mapped parent page is owned by the UDS spray before a child is closed. No blind page sweep, and no 120 s wait.
+- **Reliable early-boot 143466** — independent socket-based `memstart` calibration plus continuous oracle resprays; 10/10 clean early-boot trials reached `PWN_SUCCESS`.
+- **Deterministic cred/slide leak** — forces an `rss_stat` trigger event before the trace leak, fixing quiet-post-boot failures where `kmem_cache_alloc` never became enabled.
+- **Root status card at the top** — compact 22sp Rooted / Not rooted text and the Unroot & Reboot button in the same card. Device info sits below the steps under the Info heading with compact fields.
+- **Guided steps flow** — Shizuku access, Run the exploit, Assign root to a manager. The 143204 readiness card appears only for that method; completed steps get a green check and the active step is highlighted.
+- **Dual bundled engines and durable logging** — the selected method's asset is installed through the Shizuku service; `/data/local/tmp/rebirthroot/last_engine.log` is fsynced line by line.
+- **Live root state** — the top card reports root state and offers Unroot & Reboot; rooted state goes straight to the SU-manager handoff.
+- **SU-manager handoff** — KernelSU Next, KernelSU, BakaSU, ReSukiSU or another installed manager; the `libksud.so late-load` / `su_compat` flow.
+- **Inline Root terminal** — bottom tab with a uid-0 prompt and quick-command strip.
+- **Device info in logs** — model, Android/API, kernel, ABI, SELinux, selected method, manager and app version are prepended to the exploit log.
+- **Reliability and platform** — up to 8 passes, failed-boot state persists until reboot, a leftover `pwn_stage` blocks another attempt, and minSdk is 30 (Android 11+).
 
 ## Supported devices
 
