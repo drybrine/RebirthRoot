@@ -11,13 +11,13 @@ enum RootMethod {
             "cve_2026_143466",
             "CVE-2026-143466",
             "new method — no wait",
-            "IPv6_ADDRFORM UAF. Safe no-Oops write with PFN-verified UDS page reclaim. Start immediately; no boot wait.",
+            "IPv6_ADDRFORM UAF. Safe no-Oops write with PFN-verified UDS page reclaim. No boot settle or CPU-load gate.",
             false),
     CVE_2026_143204(
             "cve_2026_143204",
             "CVE-2026-143204",
             "old method — wait time + load settle required",
-            "Use-After-Rebirth UAF. Wait 120 s after boot and wait for CPU load to settle before starting.",
+            "Use-After-Rebirth UAF. Requires the 120 s boot-settle and CPU-load gate.",
             true);
 
     static final RootMethod DEFAULT = CVE_2026_143466;

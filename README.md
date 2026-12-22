@@ -1,15 +1,20 @@
 # <img src="docs/icon.png" width="28" height="28" alt="RebirthRoot app icon"> RebirthRoot
 
-In-memory Android root front end built with Shizuku and optional KernelSU-compatible SU-manager handoff.  
-Release: **v1.3.5** (versionCode 16)
+In-memory Android root front end built with Shizuku and optional KernelSU-compatible SU-manager handoff.
+
+It supports two exploit methods:
+
+- **CVE-2026-143466** — new method (default); **no boot settle or CPU-load gate**.
+- **CVE-2026-143204** — old method; requires the **120 s boot-settle and CPU-load gate**.
+Release: **v1.2** (versionCode 17)
 
 ## Interface
 
 <table>
   <tr>
-    <td align="center"><a href="docs/screenshots/home-readiness.webp"><img src="docs/screenshots/home-readiness.webp" width="230" alt="RebirthRoot Home showing Shizuku access, device readiness and exploit steps"></a><br><sub><b>Home</b> — guided steps</sub></td>
+    <td align="center"><a href="docs/screenshots/home-readiness.webp"><img src="docs/screenshots/home-readiness.webp" width="230" alt="RebirthRoot Home showing Root status, exploit method and guided steps"></a><br><sub><b>Home</b> — guided steps</sub></td>
     <td align="center"><a href="docs/screenshots/exploit-success.jpg"><img src="docs/screenshots/exploit-success.jpg" width="230" alt="RebirthRoot exploit log ending in PWN_SUCCESS"></a><br><sub><b>Exploit</b> — successful run</sub></td>
-    <td align="center"><a href="docs/screenshots/rooted-handoff.jpg"><img src="docs/screenshots/rooted-handoff.jpg" width="230" alt="RebirthRoot Home after root, with the Assign root to a manager step"></a><br><sub><b>Rooted</b> — handoff ready</sub></td>
+    <td align="center"><a href="docs/screenshots/rooted-handoff.jpg"><img src="docs/screenshots/rooted-handoff.jpg" width="230" alt="RebirthRoot Home after root, with Root status and the Assign root to a manager step"></a><br><sub><b>Rooted</b> — handoff ready</sub></td>
   </tr>
   <tr>
     <td align="center"><a href="docs/screenshots/kernelsu-next.webp"><img src="docs/screenshots/kernelsu-next.webp" width="230" alt="KernelSU Next manager showing Working LKM mode after handoff"></a><br><sub><b>KernelSU Next</b> — manager active</sub></td>
@@ -18,7 +23,14 @@ Release: **v1.3.5** (versionCode 16)
   </tr>
 </table>
 
-## What's new in v1.3.5
+## What's new in v1.2
+
+- Restored the separate **Root status** card at the top and moved **Device info** back below the steps under the Info heading.
+- Kept the compact **22sp** Root status text and compact device-card spacing/buttons from v1.3.5.
+- Renamed **Tested on** to **Supported devices** and added the CVE-template porting quote with links.
+- Updated README, app descriptions and GitHub description to state both supported exploit methods and their gates.
+
+## v1.3.5
 
 - **Compacted Device info card** — smaller padding, tighter row spacing, 22sp Root status, smaller field text and slimmer Unroot / Copy device survey buttons.
 
@@ -51,17 +63,21 @@ Release: **v1.3.5** (versionCode 16)
 - **Reliability updates** — up to 8 race passes, failed-boot state persists until reboot, and an active/leftover `pwn_stage` blocks another attempt.
 - **minSdk 30** — installs on Android 11+; the exploit itself is still kernel-specific and only validated on the tested kernel below.
 
-## Tested on
+## Supported devices
 
 - Device: Nothing Phone 2 (Pong)
 - Android 16 / Nothing OS 4.1, build B4.1-261014-1615
 - Kernel: `5.10.252-android12-9-00029-g6315c5776365-ab15925896`
 - ABI: arm64-v8a; bootloader locked; no flashing
 
-## Supported root methods
+> **Port this root method using the CVE templates:**
+> - [CVE-2026-143466 Android ARM64 template](https://github.com/xplicit-dev/CVE-2026-143466-UAR-Android) — new method with zeroed kernel parameters.
+> - [CVE-2026-143204 Android UAR template](https://github.com/xplicit-dev/CVE-2026-143204-UAR-Android) — old method with zeroed kernel parameters and an experimental CMF profile.
 
-- **CVE-2026-143466 — new method, default, no wait.** IPv6_ADDRFORM TCP UAF with the safe no-Oops write. A tracefs PFN oracle verifies UDS page ownership before any child socket is closed.
-- **CVE-2026-143204 — old method.** Use-After-Rebirth TCP UAF. Wait 120 s after boot and wait for CPU load to settle before starting.
+## Supported exploit methods
+
+- **CVE-2026-143466 — new method, default, no boot settle or CPU-load gate.** IPv6_ADDRFORM TCP UAF with the safe no-Oops write. A tracefs PFN oracle verifies UDS page ownership before any child socket is closed.
+- **CVE-2026-143204 — old method.** Use-After-Rebirth TCP UAF. Requires the 120 s boot-settle and CPU-load gate.
 
 The selector sits immediately after the Root status card. The visible steps and
 readiness values are populated from the selected method.
@@ -72,7 +88,7 @@ CVE-2026-143204 is one of the **Use-After-Rebirth (UAR)** bugs in the Linux TCP/
 
 For CVE-2026-143204, the `listen() + shutdown() + connect()` and `connect() + connect(AF_UNSPEC) + listen()` role transitions can leave stale request-child state. The public Ubuntu PoC exploits one consequence of this: a **use-after-free in the out-of-order queue**. Upstream commit `8cc3aef0cb19` records the socket state when it is unhashed and blocks these transitions.
 
-RebirthRoot also supports the separate `CVE-2026-143466` (`IPV6_ADDRFORM`) method; see **Supported root methods** above.
+RebirthRoot also supports the separate `CVE-2026-143466` (`IPV6_ADDRFORM`) method; see **Supported exploit methods** above.
 
 - Public research and PoC: https://github.com/V4bel/UAR
 - Report: https://www.openwall.com/lists/oss-security/2026/12/09/12
