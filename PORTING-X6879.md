@@ -31,6 +31,7 @@ exact-config kernel BTF/DWARF:
 | `selinux_state` | `0xffffffc00a25b820` |
 | `anon_pipe_buf_ops` | `0xffffffc00910b6d0` |
 | `fair_sched_class` | `0xffffffc0095d11e8` |
+| `sock_ofree` | `0xffffffc008d25a14` (KCFI typeid matches destructor) |
 | `task_struct` cred/sched offsets | cred 2104, sched_class 832 |
 | `io_ring_ctx` | rings 16, sqes 120, sq_creds 408, sq_data 416, rsrc_put_work.func 856, fallback_work.func 1080 |
 | `sk_buff` | destructor 96, cloned 126, end 212, head 216, truesize 232, users 236, fclone_ref 496 |
@@ -39,7 +40,11 @@ The kernel uses **KCFI** (`CONFIG_CFI_CLANG=y`, `CONFIG_LTO_NONE=y`), not a
 ThinLTO CFI jump table; the destructor/function-pointer fields therefore hold
 the direct function addresses listed above. `pwn_stage.c` was adjusted to
 validate `fallback_work.work.func` against `io_fallback_req_func` instead of
-the Pong-only `work1 + 8` CFI-table adjacency check.
+the Pong-only `work1 + 8` CFI-table adjacency check. For the 6.1 memory
+accounting changes, Stage B now uses the KCFI-valid `sock_ofree` destructor
+instead of `sock_rfree`/`__sock_wfree`: `sock_ofree` performs a direct 32-bit
+atomic subtract at `skb->sk + 0x148`, so C targets `cred->cap_effective` and D
+targets `selinux_state.enforcing`.
 
 ## Build
 
