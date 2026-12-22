@@ -1,12 +1,12 @@
 # <img src="docs/icon.png" width="28" height="28" alt="RebirthRoot app icon"> RebirthRoot
 
 In-memory Android root front end built with Shizuku and optional KernelSU-compatible SU-manager handoff.
+Release: **v1.2** (versionCode 17)
 
 It supports two exploit methods:
 
 - **CVE-2026-143466** — new method (default); **no boot settle or CPU-load gate**.
 - **CVE-2026-143204** — old method; requires the **120 s boot-settle and CPU-load gate**.
-Release: **v1.2** (versionCode 17)
 
 ## Interface
 
@@ -29,6 +29,8 @@ Release: **v1.2** (versionCode 17)
 - Kept the compact **22sp** Root status text and compact device-card spacing/buttons from v1.3.5.
 - Renamed **Tested on** to **Supported devices** and added the CVE-template porting quote with links.
 - Updated README, app descriptions and GitHub description to state both supported exploit methods and their gates.
+
+Historical internal development notes:
 
 ## v1.3.5
 
