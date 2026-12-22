@@ -69,13 +69,15 @@ RebirthRoot also supports the separate `CVE-2026-143466` (`IPV6_ADDRFORM`) metho
 - Report: https://www.openwall.com/lists/oss-security/2026/12/09/12
 - CVE record: https://www.cve.org/CVERecord?id=CVE-2026-143204
 
-### Android CVE template
+### Android CVE templates
 
-The Android exploit files are also available as a standalone porting template with **zeroed kernel parameters**:
+The Android exploit files are also available as standalone porting templates with **zeroed kernel parameters**:
 
 **[xplicit-dev/CVE-2026-143204-UAR-Android](https://github.com/xplicit-dev/CVE-2026-143204-UAR-Android)**
 
-It contains the exploit chain, a single `kernel_params.h` of zeroed symbol addresses / structure offsets, a porting checklist and technical notes. Use it as the starting point for another kernel build; RebirthRoot's source contains the tested values.
+The CVE-2026-143466 template is **ARM64-only**: **[xplicit-dev/CVE-2026-143466-UAR-Android](https://github.com/xplicit-dev/CVE-2026-143466-UAR-Android)**.
+
+They contain the exploit chains, a single `kernel_params.h` of zeroed symbol addresses / structure offsets, porting checklists and technical notes. Use them as the starting points for another kernel build; RebirthRoot's source contains the tested values.
 
 ## Exploit summary
 
