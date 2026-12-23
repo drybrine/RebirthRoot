@@ -3,71 +3,104 @@
 Fork of xplicit-dev/RebirthRoot for the exact X6879 firmware kernel
 `6.1.157-android14-11-ga8b0b542991e-ab15601211` (X6879-16.3.0.160SP10).
 
-## Enabled method
+## Enabled methods
 
-- **CVE-2026-143204** (`Use-After-Rebirth` TCP OOO-queue UAF) — enabled.
-- **CVE-2026-143466** — disabled for this profile: the app does not ship an
-  X6879 kernel profile for the 143466 engine yet. The selector still shows it;
-  the app reports "Method unavailable" if it is selected.
+- **CVE-2026-143466** (`IPV6_ADDRFORM` Use-After-Rebirth) — enabled and the
+  default method. Source: `exploit/uar_143466_lpe.c`; target parameters:
+  `exploit/kernel_params_143466.h`; asset:
+  `app/src/main/assets/profiles/x6879-160sp10/pwn_stage_143466`.
+- **CVE-2026-143204** (TCP OOO-queue Use-After-Rebirth) — enabled.
+  Source: `exploit/pwn_stage.c`; target parameters: `exploit/kernel_params.h`;
+  asset: `app/src/main/assets/pwn_stage`.
 
-The stock X6879 kernel is vulnerable to both fixes (source commit
-`a8b0b542991e`, 2026-06-09; upstream fixes landed in September 2026). The
-X6879 profile uses the 143204 chain because it is fully parameterised in the
-upstream porting template and does not need tracefs event IDs.
+## Vulnerability check
 
-## Target-specific values
+The stock X6879 kernel is built from `a8b0b542991e` (2026-06-09). The upstream
+fix `31c5ea8a3296` ("ipv6: Remove IPV6_ADDRFORM", 2026-09-07) removes the
+`IPV6_ADDRFORM` handler; the X6879 source tree still has `case IPV6_ADDRFORM`
+in `net/ipv6/ipv6_sockglue.c` and `CONFIG_IPV6=y`, so both UAR chains are
+present.
 
-`exploit/kernel_params.h` is filled from the **stock** `boot.img` kallsyms
-(reconstructed with `vmlinux-to-elf`, base `0xffffffc008000000`) and from the
-exact-config kernel BTF/DWARF:
+## X6879 static parameters
+
+Link-time addresses come from the **stock** kernel image kallsyms
+(`vmlinux-to-elf` on the stock Image, base `0xffffffc008000000`); struct
+offsets come from the exact-config vmlinux BTF/DWARF.
 
 | Item | Value |
 | --- | --- |
 | Kernel release | `6.1.157-android14-11-ga8b0b542991e-ab15601211` |
-| `sock_rfree` | `0xffffffc008d25614` |
-| `__sock_wfree` | `0xffffffc008d252d4` |
-| `io_rsrc_put_work` | `0xffffffc0086c891c` |
-| `io_fallback_req_func` | `0xffffffc009003584` |
+| `prepare_creds` / callsite | `0xffffffc0080e50b0` / `+0x24` |
+| `init_task` | `0xffffffc00a01f640` |
+| `sock_rfree` / `__sock_wfree` | `0xffffffc008d25614` / `0xffffffc008d252d4` |
+| `sock_ofree` (KCFI-valid destructor) | `0xffffffc008d25a14`; atomic-sub offset `0x148` |
 | `selinux_state` | `0xffffffc00a25b820` |
-| `anon_pipe_buf_ops` | `0xffffffc00910b6d0` |
-| `fair_sched_class` | `0xffffffc0095d11e8` |
-| `sock_ofree` | `0xffffffc008d25a14` (KCFI typeid matches destructor) |
-| `task_struct` cred/sched offsets | cred 2104, sched_class 832 |
-| `io_ring_ctx` | rings 16, sqes 120, sq_creds 408, sq_data 416, rsrc_put_work.func 856, fallback_work.func 1080 |
-| `sk_buff` | destructor 96, cloned 126, end 212, head 216, truesize 232, users 236, fclone_ref 496 |
+| `cred` offsets / size | uid 4, gid 8, euid 20, egid 24, fsuid 28, fsgid 32, cap_prm 48, cap_eff 56; size 176 |
+| `task_struct` | tasks 1360, tasks.prev 1368, cred 2104 |
+| `tcp6_sock` | size 2520, `ipv6_pinfo` at 2368 (pinfo size 152) |
+| `ipv6_pinfo` | acl 96, opt 112, pktoptions 120, rxpmtu 128 |
+| TCPv6 slab | request 2520, SLUB stride 2560, order-3 slab, 12 objects per 32 KiB slab |
+| `KP_BASE_MASK` | `0x7fff` (order-3 slab mask) |
+| UDS reclaim payload | linear header 16000 (`SKB_MAX_ALLOC`), order-3 frag 32768 |
+| `KP_UDS_GFP` | `0x5428c0` (`GFP_NOWAIT\|IO\|FS\|NOWARN\|COMP\|HARDWALL\|ACCOUNT`) |
+| VA layout | `PAGE_OFFSET = 0xffffff8000000000`, `memstart` align 1 GiB |
+| KASLR | 2 MiB aligned, max accepted slide `0x3000000000` |
+| trace event IDs | `kmem_cache_alloc=257`, `mm_page_alloc=263`, `inet_sock_set_state=981` |
 
-The kernel uses **KCFI** (`CONFIG_CFI_CLANG=y`, `CONFIG_LTO_NONE=y`), not a
-ThinLTO CFI jump table; the destructor/function-pointer fields therefore hold
-the direct function addresses listed above. `pwn_stage.c` was adjusted to
-validate `fallback_work.work.func` against `io_fallback_req_func` instead of
-the Pong-only `work1 + 8` CFI-table adjacency check. For the 6.1 memory
-accounting changes, Stage B now uses the KCFI-valid `sock_ofree` destructor
-instead of `sock_rfree`/`__sock_wfree`: `sock_ofree` performs a direct 32-bit
-atomic subtract at `skb->sk + 0x148`, so C targets `cred->cap_effective` and D
-targets `selinux_state.enforcing`.
+The engine also reads the three tracefs event `id` files at startup and
+overrides the static IDs if they differ.
+
+### 6.1-specific adaptations
+
+- **`sock_rfree` / `__sock_wfree`**: 6.1 accounts socket memory through
+  `proto->per_cpu_fw_alloc` and adds `TPIDR_EL1`; the 5.10 fake-proto path does
+  not write `cred`. Stage 3 uses the KCFI-valid `sock_ofree` destructor, which
+  performs a direct 32-bit atomic subtract at `skb->sk + 0x148`. C targets
+  `cred.cap_effective` (`truesize=0x100` → low capability bits 8..31 include
+  `CAP_SYS_PTRACE`); D targets `selinux_state` (`truesize=1`).
+- **`mm_page_alloc` raw record**: 6.1 stores `gfp_flags` as an 8-byte
+  `unsigned long` at record offset `+28` after a 4-byte hole; migratetype is
+  at `+36`. The parser was corrected for X6879.
+- **`cred_jar` request size**: 176 (not 168).
+- **KCFI**: function pointers hold direct addresses; `sock_ofree`'s preceding
+  typeid word matches the `skb->destructor` call site (`0x50ad483a`).
+- **SLUB order**: `tcp6_sock` 2520-byte request → 2560 stride; with
+  `slub_max_order=3` and 12 objects per slab, order-3 matches the UDS frag
+  order.
+
+The legacy oops/anchor path (non-safe mode) remains in the binary for
+reference only. The app always sets `UAR466_SAFE_WAIT_MAP=1`, selecting the
+PFN-oracle chain.
 
 ## Build
 
 ```sh
 ANDROID_NDK_HOME=/path/to/android-ndk-r28c sh exploit/build.sh
 cp exploit/pwn_stage exploit/root_payload app/src/main/assets/
+mkdir -p app/src/main/assets/profiles/x6879-160sp10
+cp exploit/pwn_stage_143466 app/src/main/assets/profiles/x6879-160sp10/pwn_stage_143466
 ./gradlew :app:assembleRelease
 ```
 
 APK: `app/build/outputs/apk/release/app-release.apk`
-(version `v1.2-x6879`, versionCode 18, debug signed).
+(version `v1.2.1-x6879`, versionCode 19, debug signed).
 
 ## Runtime
 
-- Use Shizuku; the engine runs as uid 2000 with seccomp disabled and reads
-  `/proc/slabinfo`.
-- Select **CVE-2026-143204**. Wait for the 120 s boot-settle + low CPU-load
-  gate before running.
-- A failed attempt can leave kernel state behind; reboot before retrying.
-- Root is in-memory only.
+- Use Shizuku (uid 2000 shell context). The 143466 engine requires tracefs
+  mounted at `/sys/kernel/tracing` with writable `kmem/rss_stat/trigger` and
+  readable/writable event control; the app sets `UAR466_SAFE_WAIT_MAP=1` and
+  `UAR466_PAYLOAD_PATH`.
+- 143466 has **no boot-settle or CPU-load gate**; 143204 still has its
+  120 s boot-settle/gate.
+- `UAR466_ORACLE_DRY=1` stops after the oracle calibration/diagnostics without
+  the write stages.
+- A failed attempt leaves kernel state dirty; reboot before retrying. Root is
+  in-memory only.
 
 ## Status
 
-Static port only — **not tested on an X6879 phone yet**. The kernel is
-`CONFIG_KASAN=y` / `CONFIG_KASAN_HW_TAGS=y`; if the runtime KASAN is active,
-the UAF primitive may report or panic. First run on hardware is experimental.
+Static/offline port built and verified by source/BTF/disassembly; **not tested
+on an X6879 phone**. The kernel has `CONFIG_KASAN=y` / `CONFIG_KASAN_HW_TAGS=y`;
+the first live UAF run may report or panic in KASAN. Do not treat this as proof
+of a stable root until hardware validation completes.

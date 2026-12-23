@@ -12,3 +12,4 @@ app/.cxx/
 # Build outputs - ship these as GitHub Release assets, not in git
 *.apk
 *.aab
+exploit/pwn_stage_143466
