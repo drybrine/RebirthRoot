@@ -425,6 +425,8 @@ public final class EngineManager {
                 || text.contains("bad mapping")
                 || text.contains("map failed")
                 || text.contains("no cred")
+                || text.contains("[O] memstart calibration failed")
+                || text.contains("[SAFE] cap write missed verified pages")
                 || text.contains("cap write missed all pages")
                 || text.contains("selinux write did not land")
                 || text.contains("ptrace handoff failed"));

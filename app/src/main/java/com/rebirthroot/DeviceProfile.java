@@ -43,7 +43,7 @@ final class DeviceProfile {
             "Infinix-X6879",
             "X6879-16.3.0.160SP10",
             X6879_KERNEL,
-            "pwn_stage",
+            "profiles/x6879-160sp10/pwn_stage",
             "profiles/x6879-160sp10/pwn_stage_143466",
             true);
 

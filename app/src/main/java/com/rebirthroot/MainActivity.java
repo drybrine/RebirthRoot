@@ -65,7 +65,7 @@ public class MainActivity extends AppCompatActivity {
 
     private static final int PASSES = 8;
     private static final long MIN_BOOT_AGE_MS = 120_000L;
-    private static final String REPO_URL = "https://github.com/xplicit-dev/RebirthRoot";
+    private static final String REPO_URL = "https://github.com/drybrine/RebirthRoot";
 
     private static final String EXPLOIT_SCRIPT_143204 =
             "# RebirthRoot engine — CVE-2026-143204\n" +
@@ -363,6 +363,7 @@ public class MainActivity extends AppCompatActivity {
                 String selected = SuManagerSupport.idAt(position);
                 if (!selected.equals(suManagerId)) {
                     suManagerId = selected;
+                    handoffNote = "";
                     prefs.edit().putString("su_manager", selected).apply();
                     renderAll();
                     if ("other".equals(selected)) showSuAppPicker();
@@ -429,8 +430,6 @@ public class MainActivity extends AppCompatActivity {
         b.btnAboutGithub.setOnClickListener(v ->
                 openUrl(REPO_URL));
         b.btnDeviceSurvey.setOnClickListener(v -> collectDeviceSurvey());
-        b.aboutRepoText.setOnClickListener(v ->
-                openUrl(REPO_URL));
         b.tabHome.setOnClickListener(v -> {
             if (b.terminalContainer.getVisibility() == View.VISIBLE
                     || b.rootTerminalContainer.getVisibility() == View.VISIBLE) {
@@ -672,7 +671,7 @@ public class MainActivity extends AppCompatActivity {
             rootProbeStarted = true;
             rootDetected = true;
             rootStatusDetail = engine.isKernelSuLoaded()
-                    ? "KernelSU active" : "Root shell available";
+                    ? "SU manager active" : "Root shell available";
             // The SELinux write succeeded before PWN_SUCCESS; refresh the
             // diagnostics-backed label so the Device info card does not keep
             // the pre-root "Enforcing" value.
@@ -766,7 +765,7 @@ public class MainActivity extends AppCompatActivity {
             boolean shell = SuManagerSupport.probeRootShell();
             boolean ksu = engine.isKernelSuLoaded();
             boolean rooted = shell || ksu;
-            String detail = ksu ? "KernelSU active"
+            String detail = ksu ? "SU manager active"
                     : shell ? "Root shell available" : "No active root session";
             main.post(() -> {
                 rootProbeInFlight = false;
@@ -836,7 +835,7 @@ public class MainActivity extends AppCompatActivity {
         } else if (!handoffNote.isEmpty()) {
             status += "  •  " + handoffNote;
         } else if (engine.isKernelSuLoaded()) {
-            status += "  •  KernelSU active";
+            status += "  •  SU manager active";
         }
         b.suStatusText.setText(status);
     }
@@ -931,6 +930,7 @@ public class MainActivity extends AppCompatActivity {
     private void selectCustomManager(String pkg) {
         suManagerId = "other";
         suCustomPackage = pkg;
+        handoffNote = "";
         prefs.edit().putString("su_manager", "other")
                 .putString("su_custom_package", pkg).apply();
         int otherIndex = SuManagerSupport.indexOf("other");
@@ -1371,10 +1371,12 @@ public class MainActivity extends AppCompatActivity {
         if (rootTerminalBuffer.length() == 0) {
             rootTerminalBuffer.append("RebirthRoot root terminal\n");
             rootTerminalBuffer.append(engine.isKernelSuLoaded()
-                    ? "# uid 0 via /system/bin/su — managed root session.\n"
-                    : "# uid 0 via 127.0.0.1:14444 — in-memory root shell.\n");
+                    ? "# uid 0 via /system/bin/su (managed root session).\n"
+                    : "# uid 0 via 127.0.0.1:14444 (in-memory root shell).\n");
             rootTerminalBuffer.append("# Tap the terminal and type. Quick commands are above.\n\n$ ");
         }
+        b.rootTerminalStatus.setText(engine.isKernelSuLoaded()
+                ? "uid 0 · su" : "uid 0 · local shell");
         renderRootTerminal();
         renderTabs();
     }

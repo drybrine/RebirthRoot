@@ -11,7 +11,9 @@ Fork of xplicit-dev/RebirthRoot for the exact X6879 firmware kernel
   `app/src/main/assets/profiles/x6879-160sp10/pwn_stage_143466`.
 - **CVE-2026-143204** (TCP OOO-queue Use-After-Rebirth) — enabled.
   Source: `exploit/pwn_stage.c`; target parameters: `exploit/kernel_params.h`;
-  asset: `app/src/main/assets/pwn_stage`.
+  asset: `app/src/main/assets/profiles/x6879-160sp10/pwn_stage`.
+  The root `app/src/main/assets/pwn_stage` and `pwn_stage_143466` files are
+  the upstream Nothing Phone 2 (Pong) binaries, not X6879 builds.
 
 ## Vulnerability check
 
@@ -76,11 +78,15 @@ PFN-oracle chain.
 
 ```sh
 ANDROID_NDK_HOME=/path/to/android-ndk-r28c sh exploit/build.sh
-cp exploit/pwn_stage exploit/root_payload app/src/main/assets/
+cp exploit/root_payload app/src/main/assets/
 mkdir -p app/src/main/assets/profiles/x6879-160sp10
+cp exploit/pwn_stage app/src/main/assets/profiles/x6879-160sp10/pwn_stage
 cp exploit/pwn_stage_143466 app/src/main/assets/profiles/x6879-160sp10/pwn_stage_143466
 ./gradlew :app:assembleRelease
 ```
+
+Do not overwrite `app/src/main/assets/pwn_stage` or `pwn_stage_143466`; those
+root assets are the Pong (Nothing Phone 2) binaries.
 
 APK: `app/build/outputs/apk/release/app-release.apk`
 (version `v1.2.3-x6879`, versionCode 21, debug signed).
@@ -108,6 +114,8 @@ Validated on an X6879 phone: the `v1.2.1-x6879` APK's CVE-2026-143466 method
 worked for the device owner. Device logs and post-root state were not captured
 for this note. Automatic SU-manager handoff was added in `v1.2.2-x6879` and has
 not been separately hardware-tested yet; `v1.2.3-x6879` moves the manager picker
-under the Exploit method card. The kernel has `CONFIG_KASAN=y` /
-`CONFIG_KASAN_HW_TAGS=y`; a failed/partial run can still leave state dirty, so
-reboot before retrying.
+under the Exploit method card. This source tree also maps the X6879 143204
+engine to `profiles/x6879-160sp10/pwn_stage` and restores the root Pong binary,
+so rebuild the APK from this tree before using the X6879 143204 method. The
+kernel has `CONFIG_KASAN=y` / `CONFIG_KASAN_HW_TAGS=y`; a failed/partial run can
+still leave state dirty, so reboot before retrying.

@@ -31,10 +31,17 @@
                 app:tint="@color/nothing_red" />
 
             <LinearLayout
+                android:id="@+id/headerGithub"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:contentDescription="RebirthRoot X6879 fork, open GitHub repository"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="44dp"
                 android:orientation="vertical">
 
                 <TextView
@@ -47,14 +54,9 @@
                     android:textSize="22sp" />
 
                 <TextView
-                    android:id="@+id/headerGithub"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:paddingTop="1dp"
-                    android:paddingBottom="1dp"
-                    android:text="GitHub · @xplicit-dev"
+                    android:text="X6879 fork · drybrine/RebirthRoot"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -82,7 +84,7 @@
                     app:cardBackgroundColor="@color/surface"
                     app:cardCornerRadius="18dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke"
+                    app:strokeColor="@color/stroke_strong"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -133,7 +135,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:minHeight="38dp"
+                            android:minHeight="44dp"
                             android:text="Unroot &amp; Reboot"
                             android:textAllCaps="false"
                             android:textColor="@color/nothing_red_bright"
@@ -153,7 +155,7 @@
                     app:cardBackgroundColor="@color/surface"
                     app:cardCornerRadius="18dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke"
+                    app:strokeColor="@color/stroke_strong"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -212,7 +214,7 @@
                     app:cardBackgroundColor="@color/surface"
                     app:cardCornerRadius="18dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke"
+                    app:strokeColor="@color/stroke_strong"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -279,6 +281,7 @@
                                 android:background="@drawable/bg_input"
                                 android:clickable="true"
                                 android:focusable="true"
+                                android:foreground="?attr/selectableItemBackground"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
                                 android:paddingStart="12dp"
@@ -331,7 +334,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:minWidth="0dp"
-                                    android:minHeight="40dp"
+                                    android:minHeight="44dp"
                                     android:paddingStart="10dp"
                                     android:paddingEnd="10dp"
                                     android:text="Change"
@@ -343,7 +346,7 @@
                             <TextView
                                 style="@style/CardBody"
                                 android:layout_marginTop="12dp"
-                                android:text="Root is assigned automatically after a successful exploit." />
+                                android:text="Root is assigned automatically after a successful exploit when a manager is selected." />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -363,7 +366,7 @@
                     app:cardBackgroundColor="@color/surface"
                     app:cardCornerRadius="18dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke"
+                    app:strokeColor="@color/stroke_strong"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -427,7 +430,7 @@
                     app:cardBackgroundColor="@color/surface"
                     app:cardCornerRadius="18dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke"
+                    app:strokeColor="@color/stroke_strong"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -489,7 +492,7 @@
                                     app:cardBackgroundColor="@color/surface_high"
                                     app:cardCornerRadius="14dp"
                                     app:cardElevation="0dp"
-                                    app:strokeColor="@color/stroke"
+                                    app:strokeColor="@color/stroke_strong"
                                     app:strokeWidth="1dp">
 
                                     <LinearLayout
@@ -531,7 +534,7 @@
                                     app:cardBackgroundColor="@color/surface_high"
                                     app:cardCornerRadius="14dp"
                                     app:cardElevation="0dp"
-                                    app:strokeColor="@color/stroke"
+                                    app:strokeColor="@color/stroke_strong"
                                     app:strokeWidth="1dp">
 
                                     <LinearLayout
@@ -579,7 +582,7 @@
                                 android:textSize="13sp"
                                 android:visibility="gone"
                                 app:cornerRadius="14dp"
-                                app:strokeColor="@color/stroke" />
+                                app:strokeColor="@color/stroke_strong" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -593,7 +596,7 @@
                     app:cardBackgroundColor="@color/surface"
                     app:cardCornerRadius="18dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke"
+                    app:strokeColor="@color/stroke_strong"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -629,8 +632,9 @@
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnExploit"
                                 android:layout_width="match_parent"
-                                android:layout_height="54dp"
+                                android:layout_height="wrap_content"
                                 android:fontFamily="sans-serif-medium"
+                                android:minHeight="54dp"
                                 android:text="Exploit"
                                 android:textAllCaps="false"
                                 android:textColor="@color/white"
@@ -644,7 +648,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
-                                android:minHeight="42dp"
+                                android:minHeight="44dp"
                                 android:text="Exploit anyway"
                                 android:textAllCaps="false"
                                 android:textColor="@color/nothing_red_bright"
@@ -669,7 +673,7 @@
                     app:cardBackgroundColor="@color/surface"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke"
+                    app:strokeColor="@color/stroke_strong"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -838,13 +842,13 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="7dp"
-                            android:minHeight="34dp"
+                            android:minHeight="44dp"
                             android:text="Copy device survey"
                             android:textAllCaps="false"
                             android:textColor="@color/text_primary"
                             android:textSize="12sp"
                             app:cornerRadius="14dp"
-                            app:strokeColor="@color/stroke" />
+                            app:strokeColor="@color/stroke_strong" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -856,7 +860,7 @@
                     app:cardBackgroundColor="@color/surface"
                     app:cardCornerRadius="18dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke"
+                    app:strokeColor="@color/stroke_strong"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -873,23 +877,21 @@
                             android:id="@+id/aboutExploitText"
                             style="@style/CardBody"
                             android:layout_marginTop="10dp"
-                            android:text="RebirthRoot is a Shizuku-based front end for an in-memory Android root chain. It supports two exploit methods: CVE-2026-143466 (IPV6_ADDRFORM, no boot settle or CPU-load gate) and CVE-2026-143204 (Use-After-Rebirth, 120 s boot-settle + CPU-load gate). The Android / ARM64 port and post-exploitation chains are built as a learning project."
+                            android:text="RebirthRoot is a Shizuku-based front end for an in-memory Android root chain. This X6879 fork supports Nothing Phone 2 (Pong) and Infinix Note 60 5G (X6879) on matching kernels. It has two exploit methods: CVE-2026-143466 (IPV6_ADDRFORM, no boot settle or CPU-load gate) and CVE-2026-143204 (Use-After-Rebirth, 120 s boot-settle + CPU-load gate)."
                             android:textColor="@color/text_primary" />
 
                         <TextView
                             android:id="@+id/aboutCreditsText"
                             style="@style/CardBody"
                             android:layout_marginTop="10dp"
-                            android:text="Trigger research and public PoC: Hyunwoo Kim (@v4bel) — V4bel/UAR. Runtime: Shizuku. SU handoff: KernelSU / BakaSU (ReSukiSU)." />
+                            android:text="Fork: drybrine/RebirthRoot. Upstream: xplicit-dev/RebirthRoot. Trigger research and public PoC: Hyunwoo Kim (@v4bel), V4bel/UAR. Runtime: Shizuku. SU handoff: KernelSU / BakaSU (ReSukiSU)." />
 
                         <TextView
                             android:id="@+id/aboutRepoText"
                             style="@style/CardBody"
                             android:layout_marginTop="10dp"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:text="github.com/xplicit-dev/RebirthRoot"
-                            android:textColor="@color/nothing_red_bright" />
+                            android:text="Repository: github.com/drybrine/RebirthRoot"
+                            android:textColor="@color/text_secondary" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnAboutGithub"
@@ -903,7 +905,7 @@
                             android:textColor="@color/text_primary"
                             android:textSize="13sp"
                             app:cornerRadius="14dp"
-                            app:strokeColor="@color/stroke" />
+                            app:strokeColor="@color/stroke_strong" />
 
                         <TextView
                             android:id="@+id/aboutDisclaimer"
@@ -1022,8 +1024,9 @@
                     android:id="@+id/btnCopyLogs"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:minHeight="52dp"
                     android:text="Copy Logs"
                     android:textAllCaps="false"
                     android:textColor="@color/nothing_red_bright"
@@ -1035,9 +1038,10 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnDone"
                     android:layout_width="0dp"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
+                    android:minHeight="52dp"
                     android:text="Done"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
@@ -1093,7 +1097,7 @@
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
             android:paddingBottom="6dp"
-            android:text="Tap the terminal and type a command. Quick commands are above. Each command uses a fresh shell."
+            android:text="Tap the terminal and type a command. Quick commands are above. Each command uses a fresh shell. Long-press the output to copy."
             android:textColor="@color/text_muted"
             android:textSize="11sp" />
 
@@ -1114,7 +1118,7 @@
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="44dp"
                     android:text="id"
                     android:textAllCaps="false"
                     android:textSize="12sp" />
@@ -1124,7 +1128,7 @@
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="44dp"
                     android:text="getprop"
                     android:textAllCaps="false"
                     android:textSize="12sp" />
@@ -1134,7 +1138,7 @@
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="44dp"
                     android:text="getenforce"
                     android:textAllCaps="false"
                     android:textSize="12sp" />
@@ -1144,7 +1148,7 @@
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="44dp"
                     android:text="uname -a"
                     android:textAllCaps="false"
                     android:textSize="12sp" />
@@ -1154,7 +1158,7 @@
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="44dp"
                     android:text="boot state"
                     android:textAllCaps="false"
                     android:textSize="12sp" />
@@ -1164,7 +1168,7 @@
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="44dp"
                     android:text="clear"
                     android:textAllCaps="false"
                     android:textSize="12sp" />
@@ -1229,15 +1233,17 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/tabHome"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:minHeight="48dp"
                 android:text="Home"
                 android:textAllCaps="false"
                 android:textSize="13sp" />
@@ -1246,8 +1252,9 @@
                 android:id="@+id/tabRootTerminal"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:minHeight="48dp"
                 android:text="Root terminal"
                 android:textAllCaps="false"
                 android:textSize="13sp"

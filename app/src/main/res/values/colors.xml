@@ -3,6 +3,7 @@
     <color name="surface">#0A0A0A</color>
     <color name="surface_high">#141414</color>
     <color name="stroke">#333333</color>
+    <color name="stroke_strong">#666666</color>
     <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#D4D4D4</color>
     <color name="text_muted">#9E9E9E</color>
