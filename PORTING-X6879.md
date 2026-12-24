@@ -100,7 +100,7 @@ APK: `app/build/outputs/apk/release/app-release.apk`
 
 ## Status
 
-Static/offline port built and verified by source/BTF/disassembly; **not tested
-on an X6879 phone**. The kernel has `CONFIG_KASAN=y` / `CONFIG_KASAN_HW_TAGS=y`;
-the first live UAF run may report or panic in KASAN. Do not treat this as proof
-of a stable root until hardware validation completes.
+Validated on an X6879 phone: the `v1.2.1-x6879` APK's CVE-2026-143466 method
+worked for the device owner. Device logs and post-root state were not captured
+for this note. The kernel has `CONFIG_KASAN=y` / `CONFIG_KASAN_HW_TAGS=y`; a
+failed/partial run can still leave state dirty, so reboot before retrying.
