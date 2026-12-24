@@ -83,7 +83,7 @@ cp exploit/pwn_stage_143466 app/src/main/assets/profiles/x6879-160sp10/pwn_stage
 ```
 
 APK: `app/build/outputs/apk/release/app-release.apk`
-(version `v1.2.2-x6879`, versionCode 20, debug signed).
+(version `v1.2.3-x6879`, versionCode 21, debug signed).
 
 ## Runtime
 
@@ -107,6 +107,7 @@ APK: `app/build/outputs/apk/release/app-release.apk`
 Validated on an X6879 phone: the `v1.2.1-x6879` APK's CVE-2026-143466 method
 worked for the device owner. Device logs and post-root state were not captured
 for this note. Automatic SU-manager handoff was added in `v1.2.2-x6879` and has
-not been separately hardware-tested yet. The kernel has `CONFIG_KASAN=y` /
+not been separately hardware-tested yet; `v1.2.3-x6879` moves the manager picker
+under the Exploit method card. The kernel has `CONFIG_KASAN=y` /
 `CONFIG_KASAN_HW_TAGS=y`; a failed/partial run can still leave state dirty, so
 reboot before retrying.
