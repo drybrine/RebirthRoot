@@ -134,6 +134,8 @@ public class MainActivity extends AppCompatActivity {
     };
     private boolean reducingLoad;
     private boolean handoffInProgress;
+    private boolean handoffAssigned;
+    private String handoffNote = "";
     private boolean surveyRunning;
 
     private String suManagerId = "auto";
@@ -416,7 +418,6 @@ public class MainActivity extends AppCompatActivity {
         b.btnExploit.setOnClickListener(v -> handleExploitClick());
         b.btnExploitAnyway.setOnClickListener(v -> confirmExploitAnyway());
         b.btnReduceLoad.setOnClickListener(v -> reduceCpuLoad());
-        b.btnHandoffRoot.setOnClickListener(v -> assignRootToManager());
         b.btnTerminalBack.setOnClickListener(v -> showHome());
         b.btnDone.setOnClickListener(v -> {
             runDone = false;
@@ -556,6 +557,8 @@ public class MainActivity extends AppCompatActivity {
         runActive = true;
         runDone = false;
         runSuccess = false;
+        handoffAssigned = false;
+        handoffNote = "";
         lastEngineLog = "";
         terminalBuffer.setLength(0);
         resolvedManagerPackage = SuManagerSupport.resolvePackage(this, suManagerId, suCustomPackage);
@@ -634,14 +637,6 @@ public class MainActivity extends AppCompatActivity {
 
         if (runActive && !runDone) {
             if (engine.isRootAchieved()) {
-                // The SU-manager handoff is manual: the user taps "Assign root" on Home.
-                if (resolvedManagerPackage == null) {
-                    appendTerminal("\n# No SU manager selected — root only.\n");
-                } else {
-                    appendTerminal("\n# Root session is live. Handoff is manual —"
-                            + " tap \"Assign root\" on Home to hand it to "
-                            + resolvedManagerPackage + ".\n");
-                }
                 completeRun(true);
             } else if (engine.isFailed()
                     || (engine.getExitCode() != Integer.MIN_VALUE
@@ -700,6 +695,7 @@ public class MainActivity extends AppCompatActivity {
         b.terminalStatus.setText(success ? "Success" : "Failed");
         updateTerminalText(true);
         renderAll();
+        if (success) autoAssignRootToManager();
     }
 
     private void renderAll() {
@@ -714,7 +710,6 @@ public class MainActivity extends AppCompatActivity {
         if (b.homeContainer.getVisibility() == View.VISIBLE) {
             renderExploitReadiness();
             renderExploitButton();
-            renderHandoffCard();
             renderSteps();
         }
         renderTerminalStatus();
@@ -773,8 +768,8 @@ public class MainActivity extends AppCompatActivity {
             boolean shell = SuManagerSupport.probeRootShell();
             boolean ksu = engine.isKernelSuLoaded();
             boolean rooted = shell || ksu;
-            String detail = shell ? "Root shell available"
-                    : ksu ? "KernelSU active" : "No active root session";
+            String detail = ksu ? "KernelSU active"
+                    : shell ? "Root shell available" : "No active root session";
             main.post(() -> {
                 rootProbeInFlight = false;
                 boolean changed = !rootProbeStarted || rooted != rootDetected
@@ -838,7 +833,13 @@ public class MainActivity extends AppCompatActivity {
             status = pkg == null ? label + " is not installed"
                     : "Selected: " + SuManagerSupport.packageLabel(pkg);
         }
-        if (engine.isKernelSuLoaded()) status += "  •  KernelSU active";
+        if (handoffInProgress) {
+            status += "  •  Assigning root…";
+        } else if (!handoffNote.isEmpty()) {
+            status += "  •  " + handoffNote;
+        } else if (engine.isKernelSuLoaded()) {
+            status += "  •  KernelSU active";
+        }
         b.suStatusText.setText(status);
     }
 
@@ -1177,7 +1178,9 @@ public class MainActivity extends AppCompatActivity {
         boolean shizukuDone = engine.hasService();
         boolean readyDone = rootDetected || readyToExploit;
         boolean exploitDone = rootDetected;
-        boolean handoffDone = rootDetected && engine.isKernelSuLoaded();
+        boolean managerSelected =
+                SuManagerSupport.resolvePackage(this, suManagerId, suCustomPackage) != null;
+        boolean handoffDone = rootDetected && (handoffAssigned || engine.isKernelSuLoaded());
         DeviceProfile profile = DeviceProfile.current();
         boolean exploitAllowed = profile != null && profile.supportsMethod(rootMethod.id);
         boolean waitGated = rootMethod.requiresBootSettle;
@@ -1199,9 +1202,14 @@ public class MainActivity extends AppCompatActivity {
                 readyDone && !exploitDone && exploitAllowed,
                 exploitDone ? "Rooted" : (!exploitAllowed ? profileState
                         : (runActive ? "Running" : "Waiting")));
+        String managerState;
+        if (handoffDone) managerState = "Assigned";
+        else if (handoffInProgress) managerState = "Assigning…";
+        else if (!managerSelected) managerState = "No manager";
+        else managerState = rootDetected ? "Pending" : "Selected";
         applyStep(b.step4Badge, b.step4State, number, true, handoffDone,
-                exploitDone && !handoffDone,
-                handoffDone ? "Assigned" : (rootDetected ? "Ready" : "Waiting"));
+                exploitDone && !handoffDone && managerSelected && !handoffInProgress,
+                managerState);
     }
 
     private void applyStep(TextView badge, TextView state, int[] number,
@@ -1230,57 +1238,43 @@ public class MainActivity extends AppCompatActivity {
         state.setTextColor(ContextCompat.getColor(this, stateColor));
     }
 
-    private void renderHandoffCard() {
-        String pkg = SuManagerSupport.resolvePackage(this, suManagerId, suCustomPackage);
-        String label = pkg == null ? "No SU manager selected"
-                : SuManagerSupport.packageLabel(pkg);
-        boolean loaded = engine.isKernelSuLoaded();
-        String status;
-        String detail;
-        boolean canAssign = false;
-        if (handoffInProgress) {
-            status = "Assigning root…";
-            detail = "Running the SU-manager handoff for " + label + ".";
-        } else if (pkg == null) {
-            status = "No SU manager installed";
-            detail = "Select an installed manager in the SU manager card.";
-        } else if (!rootDetected) {
-            status = "Root required";
-            detail = "Run Exploit first, then assign the root session to " + label + ".";
-        } else if (loaded) {
-            status = "Root assigned";
-            detail = label + " is managing the active root session.";
-        } else {
-            status = "Root ready to assign";
-            detail = "Assign the active root session to " + label + ".";
-            canAssign = true;
-        }
-        b.handoffStatus.setText(status);
-        b.handoffDetail.setText(detail);
-        b.btnHandoffRoot.setText(handoffInProgress ? "Assigning…" : "Assign root");
-        b.btnHandoffRoot.setEnabled(canAssign && !handoffInProgress);
-    }
-
-    private void assignRootToManager() {
+    private void autoAssignRootToManager() {
         if (handoffInProgress) return;
-        if (!rootDetected) {
-            Toast.makeText(this, "Run Exploit first", Toast.LENGTH_SHORT).show();
-            return;
-        }
+        if (!rootDetected) return;
         final String pkg = SuManagerSupport.resolvePackage(this, suManagerId, suCustomPackage);
         if (pkg == null) {
-            Toast.makeText(this, "Select an installed SU manager first", Toast.LENGTH_SHORT).show();
+            handoffAssigned = false;
+            handoffNote = "No SU manager selected";
+            appendTerminal("\n# No SU manager selected — root only.\n");
+            updateTerminalText(true);
+            renderAll();
             return;
         }
-        if (engine.isKernelSuLoaded()) return;
         final String label = SuManagerSupport.packageLabel(pkg);
+        resolvedManagerPackage = pkg;
+        if (engine.isKernelSuLoaded()) {
+            handoffAssigned = true;
+            handoffNote = "Root assigned to " + label;
+            renderAll();
+            return;
+        }
         handoffInProgress = true;
-        renderHandoffCard();
+        handoffAssigned = false;
+        handoffNote = "Assigning root to " + label + "…";
+        appendTerminal("\n# Assigning root to " + label + " (" + pkg
+                + ") automatically…\n");
+        updateTerminalText(true);
+        renderAll();
 
         new Thread(() -> {
             String result = "";
             String suResult = "";
             try {
+                // Wait for the in-memory root shell listener to come up.
+                for (int attempt = 0; attempt < 40; attempt++) {
+                    if (SuManagerSupport.probeRootShell()) break;
+                    try { Thread.sleep(150); } catch (InterruptedException ignored) {}
+                }
                 if (!engine.installSuHelperBlocking()) {
                     result = "REBIRTH_SU_HELPER_FAILED\n";
                 } else {
@@ -1312,21 +1306,34 @@ public class MainActivity extends AppCompatActivity {
                 handoffInProgress = false;
                 if (su.contains("Permissive")) selinuxState = "Permissive";
                 else if (su.contains("Enforcing")) selinuxState = "Enforcing";
+                boolean loaded = out.contains("REBIRTH_SU_LOADED");
+                handoffAssigned = loaded;
+                String terminalLine;
                 String toast;
-                if (out.contains("REBIRTH_SU_LOADED")) {
+                if (loaded) {
+                    handoffNote = "Root assigned to " + label;
+                    terminalLine = "# Root assigned to " + label + " automatically.\n";
                     toast = "Root assigned to " + label;
                 } else if (out.contains("REBIRTH_SU_NO_LIB")) {
-                    toast = "Handoff failed: libksud.so not found";
+                    handoffNote = "Auto-assign failed: libksud.so not found";
+                    terminalLine = "# Auto-assign failed: libksud.so not found\n";
+                    toast = handoffNote;
                 } else if (out.contains("REBIRTH_SU_HELPER_FAILED")) {
-                    toast = "Handoff failed: SU helper install failed";
+                    handoffNote = "Auto-assign failed: SU helper install failed";
+                    terminalLine = "# Auto-assign failed: SU helper install failed\n";
+                    toast = handoffNote;
                 } else {
-                    toast = "Handoff failed: manager did not load";
+                    handoffNote = "Auto-assign failed: manager did not load";
+                    terminalLine = "# Auto-assign failed: manager did not load\n";
+                    toast = handoffNote;
                 }
+                appendTerminal(terminalLine);
+                updateTerminalText(true);
                 Toast.makeText(this, toast, Toast.LENGTH_LONG).show();
                 requestRootStatusProbe();
                 renderAll();
             });
-        }, "rebirth-manual-handoff").start();
+        }, "rebirth-auto-handoff").start();
     }
 
     private void renderTerminalStatus() {

@@ -83,7 +83,7 @@ cp exploit/pwn_stage_143466 app/src/main/assets/profiles/x6879-160sp10/pwn_stage
 ```
 
 APK: `app/build/outputs/apk/release/app-release.apk`
-(version `v1.2.1-x6879`, versionCode 19, debug signed).
+(version `v1.2.2-x6879`, versionCode 20, debug signed).
 
 ## Runtime
 
@@ -93,6 +93,10 @@ APK: `app/build/outputs/apk/release/app-release.apk`
   `UAR466_PAYLOAD_PATH`.
 - 143466 has **no boot-settle or CPU-load gate**; 143204 still has its
   120 s boot-settle/gate.
+- On a successful exploit the app **automatically assigns root to the selected
+  SU manager**; the manager picker (Auto-detect / BakaSU / KernelSU /
+  KernelSU Next / custom app) remains on the "Choose root manager" card and
+  the manual "Assign root" button/step was removed.
 - `UAR466_ORACLE_DRY=1` stops after the oracle calibration/diagnostics without
   the write stages.
 - A failed attempt leaves kernel state dirty; reboot before retrying. Root is
@@ -102,5 +106,7 @@ APK: `app/build/outputs/apk/release/app-release.apk`
 
 Validated on an X6879 phone: the `v1.2.1-x6879` APK's CVE-2026-143466 method
 worked for the device owner. Device logs and post-root state were not captured
-for this note. The kernel has `CONFIG_KASAN=y` / `CONFIG_KASAN_HW_TAGS=y`; a
-failed/partial run can still leave state dirty, so reboot before retrying.
+for this note. Automatic SU-manager handoff was added in `v1.2.2-x6879` and has
+not been separately hardware-tested yet. The kernel has `CONFIG_KASAN=y` /
+`CONFIG_KASAN_HW_TAGS=y`; a failed/partial run can still leave state dirty, so
+reboot before retrying.

@@ -10,8 +10,8 @@ android {
         applicationId = "com.rebirthroot"
         minSdk = 30
         targetSdk = 36
-        versionCode = 19
-        versionName = "v1.2.1-x6879"
+        versionCode = 20
+        versionName = "v1.2.2-x6879"
     }
 
     buildTypes {

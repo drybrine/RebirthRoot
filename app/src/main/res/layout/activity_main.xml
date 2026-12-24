@@ -540,7 +540,7 @@
 
                             <TextView
                                 style="@style/StepTitle"
-                                android:text="Assign root to a manager" />
+                                android:text="Choose root manager" />
 
                             <TextView
                                 android:id="@+id/step4State"
@@ -659,61 +659,10 @@
                                     android:textSize="13sp" />
                             </LinearLayout>
 
-                            <com.google.android.material.card.MaterialCardView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
+                            <TextView
+                                style="@style/CardBody"
                                 android:layout_marginTop="12dp"
-                                app:cardBackgroundColor="@color/surface_high"
-                                app:cardCornerRadius="14dp"
-                                app:cardElevation="0dp"
-                                app:strokeColor="@color/stroke"
-                                app:strokeWidth="1dp">
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:orientation="vertical"
-                                    android:padding="14dp">
-
-                                    <TextView
-                                        style="@style/FieldLabel"
-                                        android:text="Handoff" />
-
-                                    <TextView
-                                        android:id="@+id/handoffStatus"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginTop="4dp"
-                                        android:fontFamily="sans-serif-medium"
-                                        android:text="Root required"
-                                        android:textColor="@color/text_primary"
-                                        android:textSize="15sp" />
-
-                                    <TextView
-                                        android:id="@+id/handoffDetail"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginTop="3dp"
-                                        android:lineSpacingExtra="2dp"
-                                        android:text="Run Exploit first, then assign the root session to the selected SU manager."
-                                        android:textColor="@color/text_muted"
-                                        android:textSize="12sp" />
-
-                                    <com.google.android.material.button.MaterialButton
-                                        android:id="@+id/btnHandoffRoot"
-                                        style="@style/Widget.Material3.Button.OutlinedButton"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginTop="12dp"
-                                        android:minHeight="46dp"
-                                        android:text="Assign root"
-                                        android:textAllCaps="false"
-                                        android:textColor="@color/btn_danger_text"
-                                        android:textSize="14sp"
-                                        app:cornerRadius="14dp"
-                                        app:strokeColor="@color/btn_danger_stroke" />
-                                </LinearLayout>
-                            </com.google.android.material.card.MaterialCardView>
+                                android:text="Root is assigned automatically after a successful exploit." />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
