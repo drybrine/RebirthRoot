@@ -1,54 +1,11 @@
 package com.rebirthroot;
 
 /**
- * The two in-memory root methods supported by this build.
- *
- * The IDs are persisted in SharedPreferences and passed to the Shizuku
- * UserService so it can select the matching executable and environment.
+ * The single in-memory root method supported by this build.
  */
-enum RootMethod {
-    CVE_2026_143466(
-            "cve_2026_143466",
-            "CVE-2026-143466",
-            "new method, no wait",
-            "IPv6_ADDRFORM UAF. Safe no-Oops write with PFN-verified UDS page reclaim. No boot settle or CPU-load gate.",
-            false),
-    CVE_2026_143204(
-            "cve_2026_143204",
-            "CVE-2026-143204",
-            "old method, boot wait + load gate",
-            "Use-After-Rebirth UAF. Requires the 120 s boot-settle and CPU-load gate.",
-            true);
+final class RootMethod {
+    static final String ID = "cve_2026_143466";
+    static final String NAME = "CVE-2026-143466";
 
-    static final RootMethod DEFAULT = CVE_2026_143466;
-    static final RootMethod[] ALL = values();
-
-    final String id;
-    final String shortName;
-    final String tagline;
-    final String description;
-    final boolean requiresBootSettle;
-
-    RootMethod(String id, String shortName, String tagline, String description,
-               boolean requiresBootSettle) {
-        this.id = id;
-        this.shortName = shortName;
-        this.tagline = tagline;
-        this.description = description;
-        this.requiresBootSettle = requiresBootSettle;
-    }
-
-    static int indexOf(String id) {
-        for (int i = 0; i < ALL.length; i++) {
-            if (ALL[i].id.equals(id)) return i;
-        }
-        return 0;
-    }
-
-    static RootMethod fromId(String id) {
-        for (RootMethod method : ALL) {
-            if (method.id.equals(id)) return method;
-        }
-        return DEFAULT;
-    }
+    private RootMethod() {}
 }

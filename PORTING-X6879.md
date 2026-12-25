@@ -3,25 +3,26 @@
 Fork of xplicit-dev/RebirthRoot for the exact X6879 firmware kernel
 `6.1.157-android14-11-ga8b0b542991e-ab15601211` (X6879-16.3.0.160SP10).
 
-## Enabled methods
+## Enabled method
 
-- **CVE-2026-143466** (`IPV6_ADDRFORM` Use-After-Rebirth) — enabled and the
-  default method. Source: `exploit/uar_143466_lpe.c`; target parameters:
+- **CVE-2026-143466** (`IPV6_ADDRFORM` Use-After-Rebirth) — the only bundled
+  method. Source: `exploit/uar_143466_lpe.c`; target parameters:
   `exploit/kernel_params_143466.h`; asset:
   `app/src/main/assets/profiles/x6879-160sp10/pwn_stage_143466`.
-- **CVE-2026-143204** (TCP OOO-queue Use-After-Rebirth) — enabled.
-  Source: `exploit/pwn_stage.c`; target parameters: `exploit/kernel_params.h`;
-  asset: `app/src/main/assets/profiles/x6879-160sp10/pwn_stage`.
-  The root `app/src/main/assets/pwn_stage` and `pwn_stage_143466` files are
-  the upstream Nothing Phone 2 (Pong) binaries, not X6879 builds.
+- The old CVE-2026-143204 method, its sources (`exploit/pwn_stage.c`,
+  `exploit/uar_ubuntu_race.c`, `exploit/kernel_params.h`), its assets
+  (`pwn_stage`), and the in-app method selector were removed.
+- The root `app/src/main/assets/pwn_stage_143466` file is the upstream Nothing
+  Phone 2 (Pong) binary, not an X6879 build. `app/src/main/assets/socket_holder`
+  is the shared root-owned fd holder.
 
 ## Vulnerability check
 
 The stock X6879 kernel is built from `a8b0b542991e` (2026-06-09). The upstream
 fix `31c5ea8a3296` ("ipv6: Remove IPV6_ADDRFORM", 2026-09-07) removes the
 `IPV6_ADDRFORM` handler; the X6879 source tree still has `case IPV6_ADDRFORM`
-in `net/ipv6/ipv6_sockglue.c` and `CONFIG_IPV6=y`, so both UAR chains are
-present.
+in `net/ipv6/ipv6_sockglue.c` and `CONFIG_IPV6=y`, so the CVE-2026-143466
+chain applies.
 
 ## X6879 static parameters
 
@@ -54,10 +55,10 @@ overrides the static IDs if they differ.
 
 ### 6.1-specific adaptations
 
-- **`sock_rfree` / `__sock_wfree`**: 6.1 accounts socket memory through
+- **`sock_ofree` safe writes**: 6.1 accounts socket memory through
   `proto->per_cpu_fw_alloc` and adds `TPIDR_EL1`; the 5.10 fake-proto path does
-  not write `cred`. Stage 3 uses the KCFI-valid `sock_ofree` destructor, which
-  performs a direct 32-bit atomic subtract at `skb->sk + 0x148`. C targets
+  not write `cred`. The safe write uses the KCFI-valid `sock_ofree` destructor,
+  which performs a direct 32-bit atomic subtract at `skb->sk + 0x148`. C targets
   `cred.cap_effective` (`truesize=0x100` → low capability bits 8..31 include
   `CAP_SYS_PTRACE`); D targets `selinux_state` (`truesize=1`).
 - **`mm_page_alloc` raw record**: 6.1 stores `gfp_flags` as an 8-byte
@@ -74,22 +75,43 @@ The legacy oops/anchor path (non-safe mode) remains in the binary for
 reference only. The app always sets `UAR466_SAFE_WAIT_MAP=1`, selecting the
 PFN-oracle chain.
 
+## Root-owned socket holder
+
+The X6879 engine writes its PID to
+`/data/local/tmp/rebirthroot/pwn_stage.pid` as soon as the kernel parameters
+are validated, before the exploit starts. After a successful root, the app's
+**Keep root alive** card starts the shared `socket_holder` asset with that PID
+through the active root transport (su or the in-memory root shell). The holder:
+
+1. opens the engine PID with `pidfd_open`;
+2. duplicates every `/proc/<pid>/fd/*` descriptor with `pidfd_getfd`;
+3. double-forks and detaches from the root shell, keeping the duplicated
+   trigger-socket descriptors alive as uid 0;
+4. lowers `oom_score_adj` to `-1000` and writes
+   `/data/local/tmp/rebirthroot/socket_holder.active`;
+5. pauses forever until reboot.
+
+The app polls `socket_holder.active` and changes the card to **Root-owned
+holder active**. Stopping Shizuku or turning off USB debugging while the
+holder is active no longer closes the stale trigger sockets. Reboot remains
+the clean way to clear the root session and holder.
+
 ## Build
 
 ```sh
 ANDROID_NDK_HOME=/path/to/android-ndk-r28c sh exploit/build.sh
 cp exploit/root_payload app/src/main/assets/
+cp exploit/socket_holder app/src/main/assets/
 mkdir -p app/src/main/assets/profiles/x6879-160sp10
-cp exploit/pwn_stage app/src/main/assets/profiles/x6879-160sp10/pwn_stage
 cp exploit/pwn_stage_143466 app/src/main/assets/profiles/x6879-160sp10/pwn_stage_143466
 ./gradlew :app:assembleRelease
 ```
 
-Do not overwrite `app/src/main/assets/pwn_stage` or `pwn_stage_143466`; those
-root assets are the Pong (Nothing Phone 2) binaries.
+Do not overwrite `app/src/main/assets/pwn_stage_143466`; that root asset is the
+Pong (Nothing Phone 2) binary.
 
 APK: `app/build/outputs/apk/release/app-release.apk`
-(version `v1.2.3-x6879`, versionCode 21, debug signed).
+(version `v1.2.4-x6879`, versionCode 22, debug signed).
 
 ## Runtime
 
@@ -97,12 +119,15 @@ APK: `app/build/outputs/apk/release/app-release.apk`
   mounted at `/sys/kernel/tracing` with writable `kmem/rss_stat/trigger` and
   readable/writable event control; the app sets `UAR466_SAFE_WAIT_MAP=1` and
   `UAR466_PAYLOAD_PATH`.
-- 143466 has **no boot-settle or CPU-load gate**; 143204 still has its
-  120 s boot-settle/gate.
+- 143466 has **no boot-settle wait and no CPU-load gate**; the app starts it
+  as soon as Shizuku is connected, no leftover process is running, and the
+  device profile matches.
 - On a successful exploit the app **automatically assigns root to the selected
   SU manager**; the manager picker (Auto-detect / BakaSU / KernelSU /
-  KernelSU Next / custom app) remains on the "Choose root manager" card and
-  the manual "Assign root" button/step was removed.
+  KernelSU Next / custom app) remains in the Root manager card and the manual
+  "Assign root" button/step was removed.
+- The Keep root alive card appears after root and starts the root-owned socket
+  holder before Shizuku or USB debugging is turned off.
 - `UAR466_ORACLE_DRY=1` stops after the oracle calibration/diagnostics without
   the write stages.
 - A failed attempt leaves kernel state dirty; reboot before retrying. Root is
@@ -113,9 +138,10 @@ APK: `app/build/outputs/apk/release/app-release.apk`
 Validated on an X6879 phone: the `v1.2.1-x6879` APK's CVE-2026-143466 method
 worked for the device owner. Device logs and post-root state were not captured
 for this note. Automatic SU-manager handoff was added in `v1.2.2-x6879` and has
-not been separately hardware-tested yet; `v1.2.3-x6879` moves the manager picker
-under the Exploit method card. This source tree also maps the X6879 143204
-engine to `profiles/x6879-160sp10/pwn_stage` and restores the root Pong binary,
-so rebuild the APK from this tree before using the X6879 143204 method. The
-kernel has `CONFIG_KASAN=y` / `CONFIG_KASAN_HW_TAGS=y`; a failed/partial run can
-still leave state dirty, so reboot before retrying.
+not been separately hardware-tested yet; `v1.2.3-x6879` redesigned the UI with
+Material 3. `v1.2.4-x6879` removes the old 143204 method and adds the
+root-owned socket holder. The X6879 engine was rebuilt with the PID marker;
+the holder flow was ported from upstream's verified Pong feature but has not
+been separately hardware-tested on X6879 yet. The kernel has `CONFIG_KASAN=y`
+/ `CONFIG_KASAN_HW_TAGS=y`; a failed/partial run can still leave state dirty,
+so reboot before retrying.

@@ -5,11 +5,11 @@ local.properties
 .idea/
 *.iml
 .DS_Store
-exploit/pwn_stage
+exploit/pwn_stage_143466
 exploit/root_payload
+exploit/socket_holder
 app/.cxx/
 
 # Build outputs - ship these as GitHub Release assets, not in git
 *.apk
 *.aab
-exploit/pwn_stage_143466

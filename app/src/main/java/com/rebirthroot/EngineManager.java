@@ -14,12 +14,9 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import rikka.shizuku.Shizuku;
 
@@ -36,8 +33,11 @@ public final class EngineManager {
 
     public static final String EXPLOIT_PATH = "/data/local/tmp/rebirthroot/pwn_stage";
     public static final String PAYLOAD_PATH = "/data/local/tmp/rebirthroot/root_payload";
-    public static final String MARKER_PATH = "/data/local/tmp/ROOTED_FLAG";
     public static final String SU_HELPER_PATH = "/data/local/tmp/rebirthroot/rebirth_su";
+    public static final String SOCKET_HOLDER_PATH = "/data/local/tmp/rebirthroot/socket_holder";
+    public static final String SOCKET_HOLDER_ACTIVE_PATH = "/data/local/tmp/rebirthroot/socket_holder.active";
+    public static final String SOCKET_HOLDER_ERROR_PATH = "/data/local/tmp/rebirthroot/socket_holder.error";
+    public static final String PWN_PID_PATH = "/data/local/tmp/rebirthroot/pwn_stage.pid";
     public static final int ROOT_SHELL_PORT = 14444;
     public static final int SHIZUKU_REQUEST_CODE = 4107;
 
@@ -56,8 +56,6 @@ public final class EngineManager {
     private volatile boolean startedOrStarting;
     private volatile boolean starting;
     private volatile boolean startRequested;
-    private volatile int pendingPasses = 4;
-    private volatile String selectedMethodId = RootMethod.DEFAULT.id;
     private volatile boolean running;
     private volatile int exitCode = Integer.MIN_VALUE;
     private volatile String logText = "";
@@ -67,13 +65,10 @@ public final class EngineManager {
     private volatile boolean diagnosticsRunning;
     private volatile boolean prepareRunning;
     private volatile boolean ksuLoaded;
+    private volatile boolean socketHolderActive;
 
     private volatile boolean rootAchieved;
     private volatile boolean failed;
-    private volatile boolean quarantined;
-    private volatile boolean stage1Done;
-    private volatile boolean stage2Started;
-    private volatile int attempt = -1;
     private volatile String phaseLine = "Idle";
 
     private final AtomicBoolean pollInFlight = new AtomicBoolean(false);
@@ -241,18 +236,13 @@ public final class EngineManager {
         notifyUi();
     }
 
-    public void startExploit(int passes) {
-        int clamped = passes < 1 ? 1 : Math.min(passes, 8);
-        pendingPasses = clamped;
+    public void startExploit() {
         rootAchieved = false;
         failed = false;
-        quarantined = false;
-        stage1Done = false;
-        stage2Started = false;
-        attempt = -1;
         phaseLine = "Waiting for engine service";
         lastError = null;
         starting = false;
+        socketHolderActive = false;
 
         if (service == null) {
             startRequested = true;
@@ -262,10 +252,6 @@ public final class EngineManager {
         }
         if (running && isServiceBusy()) return;
         performStart();
-    }
-
-    public void setSelectedMethod(String methodId) {
-        selectedMethodId = RootMethod.fromId(methodId).id;
     }
 
     private boolean isServiceBusy() {
@@ -282,15 +268,11 @@ public final class EngineManager {
         starting = true;
         startedOrStarting = true;
         DeviceProfile profile = DeviceProfile.current();
-        final String methodId = RootMethod.fromId(selectedMethodId).id;
         logText = "";
         rootAchieved = false;
         failed = false;
-        quarantined = false;
-        stage1Done = false;
-        stage2Started = false;
-        attempt = -1;
         phaseLine = "Installing engine";
+        socketHolderActive = false;
         notifyUi();
 
         io.execute(() -> {
@@ -301,15 +283,14 @@ public final class EngineManager {
                     error = "Previous attempt is still running — reboot required";
                 } else if (profile == null) {
                     error = "No root profile for this device/kernel";
-                } else if (!profile.supportsMethod(methodId)) {
-                    error = "This root method is not enabled for this device/kernel";
+                } else if (!profile.hasExploitProfile()) {
+                    error = "This exploit is not enabled for this device/kernel";
                 } else {
-                    installAsset(current, profile.exploitAssetForMethod(methodId),
-                            EXPLOIT_PATH);
+                    installAsset(current, profile.exploitAsset, EXPLOIT_PATH);
                     installAsset(current, "root_payload", PAYLOAD_PATH);
                     installAsset(current, "rebirth_su", SU_HELPER_PATH);
-                    actuallyStarted = current.startExploit(
-                            EXPLOIT_PATH, PAYLOAD_PATH, pendingPasses, methodId);
+                    installAsset(current, "socket_holder", SOCKET_HOLDER_PATH);
+                    actuallyStarted = current.startExploit(EXPLOIT_PATH, PAYLOAD_PATH);
                     if (!actuallyStarted) error = "Engine refused to start";
                 }
             } catch (Throwable t) {
@@ -356,14 +337,6 @@ public final class EngineManager {
         }
     }
 
-    public void startFromBoot(int passes) {
-        pendingPasses = passes < 1 ? 1 : Math.min(passes, 8);
-        startRequested = true;
-        main.post(() -> {
-            if (hasShizukuPermission()) ensureBound();
-        });
-    }
-
     public void startPolling() {
         if (pollingActive) return;
         pollingActive = true;
@@ -384,9 +357,13 @@ public final class EngineManager {
                 final int nowExit = current.getExitCode();
                 final boolean nowKsu = current.isKernelSuLoaded();
                 final String newIdentity = identity.isEmpty() ? current.getIdentity() : identity;
+                final String holderMarker = current.readMarker(SOCKET_HOLDER_ACTIVE_PATH);
+                final boolean nowHolderActive =
+                        holderMarker != null && !holderMarker.trim().isEmpty();
                 main.post(() -> {
                     boolean changed = nowRunning != running || nowExit != exitCode
-                            || nowKsu != ksuLoaded;
+                            || nowKsu != ksuLoaded
+                            || nowHolderActive != socketHolderActive;
                     if (!newLog.equals(logText)) {
                         logText = newLog;
                         changed = true;
@@ -399,6 +376,7 @@ public final class EngineManager {
                     running = nowRunning;
                     exitCode = nowExit;
                     ksuLoaded = nowKsu;
+                    socketHolderActive = nowHolderActive;
                     if (changed) notifyUi();
                     pollInFlight.set(false);
                 });
@@ -410,76 +388,33 @@ public final class EngineManager {
         });
     }
 
-    private static final Pattern ATTEMPT_PATTERN = Pattern.compile("STEP attempt=(\\d+)");
-
     private void analyzeLog() {
         String text = logText;
-        boolean method466 = RootMethod.CVE_2026_143466.id.equals(selectedMethodId);
         rootAchieved = text.contains("PWN_SUCCESS");
-        quarantined = text.contains("QUARANTINE")
-                || text.contains("STAGEA_INVALID")
-                || text.contains("STAGEA_POST_FAILED");
-        boolean method466Failed = method466
-                && (text.contains("cred/slide leak failed")
+        boolean exploitFailed =
+                text.contains("cred/slide leak failed")
                 || text.contains("bad slide")
                 || text.contains("bad mapping")
                 || text.contains("map failed")
                 || text.contains("no cred")
                 || text.contains("[O] memstart calibration failed")
                 || text.contains("[SAFE] cap write missed verified pages")
-                || text.contains("cap write missed all pages")
                 || text.contains("selinux write did not land")
-                || text.contains("ptrace handoff failed"));
-        failed = !rootAchieved && (text.contains("STEP_ALL_FAILED")
-                || text.contains("PWN_FAILED") || quarantined || method466Failed);
-        stage1Done = text.contains("STAGEA_READY");
+                || text.contains("ptrace handoff failed");
+        failed = !rootAchieved && exploitFailed;
+        phaseLine = nextPhaseLine(text);
+    }
 
-        int rootIndex = text.lastIndexOf("STEP_ROOT");
-        stage2Started = false;
-        if (rootIndex >= 0) {
-            int lineEnd = text.indexOf('\n', rootIndex);
-            String line = lineEnd < 0 ? text.substring(rootIndex)
-                    : text.substring(rootIndex, lineEnd);
-            stage2Started = line.contains("stage=2");
-            phaseLine = line.trim();
-        }
-
-        Matcher matcher = ATTEMPT_PATTERN.matcher(text);
-        int lastAttempt = -1;
-        while (matcher.find()) {
-            try {
-                lastAttempt = Integer.parseInt(matcher.group(1));
-            } catch (NumberFormatException ignored) {
-            }
-        }
-        attempt = lastAttempt;
-
-        if (rootAchieved) {
-            phaseLine = "Root achieved";
-        } else if (failed) {
-            phaseLine = "Exploit failed";
-        } else if (method466) {
-            if (text.contains("[SAFE] ptrace handoff")) phaseLine = "Root handoff";
-            else if (text.contains("[SAFE] cap_eff=")) phaseLine = "Capability write";
-            else if (text.contains("[SAFE] candidate pages")) phaseLine = "Writing capabilities";
-            else if (text.contains("[S] mapped=")) phaseLine = "Socket mapping";
-            else if (text.contains("[S] cred=")) phaseLine = "Credential / KASLR leak";
-            else if (startedOrStarting && text.trim().isEmpty()) phaseLine = "Exploit starting";
-        } else if (quarantined) {
-            phaseLine = "Quarantined — reboot required";
-        } else if (text.contains("STEP_ALL_FAILED")) {
-            phaseLine = "No root in this schedule";
-        } else if (text.contains("PWN_FAILED")) {
-            phaseLine = "Post-root stage failed";
-        } else if (stage2Started) {
-            phaseLine = "Stage 2 — waiting for second root";
-        } else if (stage1Done) {
-            phaseLine = "Stage 1 complete — searching stage 2";
-        } else if (text.contains("STEP_ROOT")) {
-            phaseLine = "Stage 1 — racing for credential leak";
-        } else if (startedOrStarting && text.trim().isEmpty()) {
-            phaseLine = "Exploit starting";
-        }
+    private String nextPhaseLine(String text) {
+        if (rootAchieved) return "Root achieved";
+        if (failed) return "Exploit failed";
+        if (text.contains("[SAFE] ptrace handoff")) return "Root handoff";
+        if (text.contains("[SAFE] cap_eff=")) return "Capability write";
+        if (text.contains("[SAFE] candidate pages")) return "Writing capabilities";
+        if (text.contains("[S] mapped=")) return "Socket mapping";
+        if (text.contains("[S] cred=")) return "Credential / KASLR leak";
+        if (startedOrStarting && text.trim().isEmpty()) return "Exploit starting";
+        return phaseLine;
     }
 
     public String getLog() { return logText; }
@@ -487,17 +422,24 @@ public final class EngineManager {
     public boolean isStarting() { return starting || startRequested; }
     public boolean isRootAchieved() { return rootAchieved; }
     public boolean isFailed() { return failed; }
-    public boolean isQuarantined() { return quarantined; }
-    public boolean isStage1Done() { return stage1Done; }
-    public boolean isStage2Started() { return stage2Started; }
-    public int getAttempt() { return attempt; }
     public int getExitCode() { return exitCode; }
     public String getPhaseLine() { return phaseLine; }
     public String getLastError() { return lastError; }
     public String getIdentity() { return identity; }
+
+    public int getPwnPid() {
+        final IRebirthService current = service;
+        if (current == null) return -1;
+        try {
+            return current.getPwnPid();
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
+    public boolean isSocketHolderActive() { return socketHolderActive; }
     public boolean hasService() { return service != null; }
     public boolean isBinding() { return binding; }
-    public int getPendingPasses() { return pendingPasses; }
 
     public void installEngineFilesOnly() {
         final IRebirthService current = service;
@@ -514,18 +456,17 @@ public final class EngineManager {
         io.execute(() -> {
             String result;
             try {
-                String methodId = RootMethod.fromId(selectedMethodId).id;
-                String asset = profile == null ? null
-                        : profile.exploitAssetForMethod(methodId);
-                if (profile == null || asset == null || asset.isEmpty()) {
+                String asset = profile == null ? null : profile.exploitAsset;
+                if (profile == null || !profile.hasExploitProfile()
+                        || asset == null || asset.isEmpty()) {
                     result = "No enabled exploit profile for this device/kernel; pwn_stage was not installed.";
                 } else {
                     installAsset(current, asset, EXPLOIT_PATH);
                     installAsset(current, "root_payload", PAYLOAD_PATH);
                     installAsset(current, "rebirth_su", SU_HELPER_PATH);
-                    result = "Installed " + profile.id + " / "
-                            + RootMethod.fromId(methodId).shortName
-                            + ", root payload and SU helper under /data/local/tmp.\n" +
+                    installAsset(current, "socket_holder", SOCKET_HOLDER_PATH);
+                    result = "Installed " + profile.id + " / " + RootMethod.NAME
+                            + ", root payload, SU helper and socket holder under /data/local/tmp.\n" +
                             "Run checks to verify permissions.";
                 }
             } catch (Throwable t) {
@@ -583,16 +524,6 @@ public final class EngineManager {
             return false;
         }
     }
-    public float getLoad1() {
-        IRebirthService current = service;
-        if (current == null) return -1f;
-        try {
-            return current.getLoad1();
-        } catch (Throwable t) {
-            return -1f;
-        }
-    }
-
     public void runDiagnostics() {
         final IRebirthService current = service;
         if (current == null) {

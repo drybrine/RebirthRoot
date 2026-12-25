@@ -194,27 +194,6 @@
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
-    <style name="Text.RebirthRoot.MetricLabel" parent="">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textAppearance">@style/TextAppearance.Material3.LabelMedium</item>
-        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
-    </style>
-
-    <style name="Text.RebirthRoot.MetricValue" parent="">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textAppearance">@style/TextAppearance.Material3.HeadlineSmall</item>
-        <item name="android:textColor">?attr/colorOnSurface</item>
-    </style>
-
-    <style name="Text.RebirthRoot.MetricSupport" parent="">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textAppearance">@style/TextAppearance.Material3.BodySmall</item>
-        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
-    </style>
-
     <style name="Text.RebirthRoot.RowLabel" parent="">
         <item name="android:layout_width">88dp</item>
         <item name="android:layout_height">wrap_content</item>
@@ -237,20 +216,6 @@
         <item name="android:fontFamily">monospace</item>
         <item name="android:textAppearance">@style/TextAppearance.Material3.BodySmall</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
-    </style>
-
-    <style name="Text.RebirthRoot.DropdownTitle" parent="">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textAppearance">@style/TextAppearance.Material3.TitleSmall</item>
-        <item name="android:textColor">?attr/colorOnSurface</item>
-    </style>
-
-    <style name="Text.RebirthRoot.DropdownSupport" parent="">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textAppearance">@style/TextAppearance.Material3.BodySmall</item>
-        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
     <style name="Text.RebirthRoot.ListTitle" parent="">

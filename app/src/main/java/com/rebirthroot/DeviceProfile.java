@@ -23,7 +23,6 @@ final class DeviceProfile {
             "Pong",
             "B4.1-261014-1615",
             PONG_KERNEL,
-            "pwn_stage",
             "pwn_stage_143466",
             true);
 
@@ -33,7 +32,6 @@ final class DeviceProfile {
             "Tetris",
             "B4.1-261028-1606",
             TETRIS_KERNEL,
-            "profiles/tetris-b41-261028-1606/pwn_stage",
             null,
             false);
 
@@ -43,7 +41,6 @@ final class DeviceProfile {
             "Infinix-X6879",
             "X6879-16.3.0.160SP10",
             X6879_KERNEL,
-            "profiles/x6879-160sp10/pwn_stage",
             "profiles/x6879-160sp10/pwn_stage_143466",
             true);
 
@@ -53,19 +50,16 @@ final class DeviceProfile {
     final String expectedBuild;
     final String kernelRelease;
     final String exploitAsset;
-    final String exploitAsset143466;
     final boolean exploitEnabled;
 
     private DeviceProfile(String id, String label, String codename, String expectedBuild,
-                          String kernelRelease, String exploitAsset,
-                          String exploitAsset143466, boolean exploitEnabled) {
+                          String kernelRelease, String exploitAsset, boolean exploitEnabled) {
         this.id = id;
         this.label = label;
         this.codename = codename;
         this.expectedBuild = expectedBuild;
         this.kernelRelease = kernelRelease;
         this.exploitAsset = exploitAsset;
-        this.exploitAsset143466 = exploitAsset143466;
         this.exploitEnabled = exploitEnabled;
     }
 
@@ -95,18 +89,5 @@ final class DeviceProfile {
     /** True only when a compiled exploit is both bundled and enabled for this build. */
     boolean hasExploitProfile() {
         return exploitEnabled && exploitAsset != null && !exploitAsset.isEmpty();
-    }
-
-    /** Asset for a specific exploit method, or null when this profile cannot run it. */
-    String exploitAssetForMethod(String methodId) {
-        if (RootMethod.CVE_2026_143466.id.equals(methodId))
-            return exploitAsset143466;
-        return exploitAsset;
-    }
-
-    boolean supportsMethod(String methodId) {
-        if (!exploitEnabled) return false;
-        String asset = exploitAssetForMethod(methodId);
-        return asset != null && !asset.isEmpty();
     }
 }

@@ -149,9 +149,9 @@
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Setup: exploit method + root manager -->
+                    <!-- Setup: root manager -->
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/methodCard"
+                        android:id="@+id/rootManagerCard"
                         style="@style/Widget.RebirthRoot.Card"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -163,48 +163,10 @@
                             android:orientation="vertical"
                             android:padding="20dp">
 
-                            <TextView
-                                style="@style/Text.RebirthRoot.CardTitle"
-                                android:text="Exploit method" />
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="12dp"
-                                android:minHeight="56dp">
-
-                                <Spinner
-                                    android:id="@+id/spinnerRootMethod"
-                                    style="@style/Widget.RebirthRoot.Spinner" />
-
-                                <ImageView
-                                    android:layout_width="24dp"
-                                    android:layout_height="24dp"
-                                    android:layout_gravity="end|center_vertical"
-                                    android:layout_marginEnd="16dp"
-                                    android:clickable="false"
-                                    android:contentDescription="@null"
-                                    android:focusable="false"
-                                    android:importantForAccessibility="no"
-                                    android:src="@drawable/ic_expand_more"
-                                    app:tint="@color/text_secondary" />
-                            </FrameLayout>
-
-                            <TextView
-                                android:id="@+id/methodDescription"
-                                style="@style/Text.RebirthRoot.BodySmall"
-                                android:layout_marginTop="8dp"
-                                android:text="No boot wait time and no CPU-load gate for this method." />
-
-                            <View
-                                style="@style/Widget.RebirthRoot.Divider"
-                                android:layout_marginTop="20dp" />
-
                             <LinearLayout
                                 android:id="@+id/stepHandoffCard"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="20dp"
                                 android:orientation="vertical">
 
                                 <TextView
@@ -386,133 +348,6 @@
                                 </LinearLayout>
                             </LinearLayout>
 
-                            <!-- Step: readiness -->
-                            <LinearLayout
-                                android:id="@+id/readinessCard"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:orientation="vertical">
-
-                                <View
-                                    style="@style/Widget.RebirthRoot.Divider"
-                                    android:layout_marginTop="20dp" />
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="20dp"
-                                    android:orientation="vertical">
-
-                                    <LinearLayout
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:gravity="center_vertical"
-                                        android:orientation="horizontal">
-
-                                        <TextView
-                                            android:id="@+id/step2Badge"
-                                            style="@style/Widget.RebirthRoot.StepBadge"
-                                            android:text="2" />
-
-                                        <TextView
-                                            android:id="@+id/step2Title"
-                                            style="@style/Text.RebirthRoot.StepTitle"
-                                            android:text="Device readiness" />
-
-                                        <TextView
-                                            android:id="@+id/step2State"
-                                            style="@style/Text.RebirthRoot.StepState"
-                                            android:text="Checking…" />
-                                    </LinearLayout>
-
-                                    <LinearLayout style="@style/Widget.RebirthRoot.StepBody">
-
-                                        <TextView
-                                            android:id="@+id/exploitReadiness"
-                                            style="@style/Text.RebirthRoot.StatusLine"
-                                            android:text="Checking phone readiness…" />
-
-                                        <TextView
-                                            android:id="@+id/exploitReadinessDetail"
-                                            style="@style/Text.RebirthRoot.BodySmall"
-                                            android:layout_marginTop="4dp"
-                                            android:text="Checking boot time and CPU load…" />
-
-                                        <LinearLayout
-                                            android:layout_width="match_parent"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginTop="14dp"
-                                            android:background="@drawable/bg_metric_strip"
-                                            android:baselineAligned="false"
-                                            android:orientation="horizontal">
-
-                                            <LinearLayout
-                                                android:layout_width="0dp"
-                                                android:layout_height="wrap_content"
-                                                android:layout_weight="1"
-                                                android:orientation="vertical"
-                                                android:padding="14dp">
-
-                                                <TextView
-                                                    style="@style/Text.RebirthRoot.MetricLabel"
-                                                    android:text="Boot settle" />
-
-                                                <TextView
-                                                    android:id="@+id/readinessBootValue"
-                                                    style="@style/Text.RebirthRoot.MetricValue"
-                                                    android:layout_marginTop="4dp"
-                                                    android:text="0s" />
-
-                                                <TextView
-                                                    android:id="@+id/readinessBootSub"
-                                                    style="@style/Text.RebirthRoot.MetricSupport"
-                                                    android:text="120s required" />
-                                            </LinearLayout>
-
-                                            <View
-                                                android:layout_width="1dp"
-                                                android:layout_height="64dp"
-                                                android:layout_gravity="center_vertical"
-                                                android:background="@color/outline_variant" />
-
-                                            <LinearLayout
-                                                android:layout_width="0dp"
-                                                android:layout_height="wrap_content"
-                                                android:layout_weight="1"
-                                                android:orientation="vertical"
-                                                android:padding="14dp">
-
-                                                <TextView
-                                                    style="@style/Text.RebirthRoot.MetricLabel"
-                                                    android:text="CPU load" />
-
-                                                <TextView
-                                                    android:id="@+id/readinessCpuValue"
-                                                    style="@style/Text.RebirthRoot.MetricValue"
-                                                    android:layout_marginTop="4dp"
-                                                    android:text="—" />
-
-                                                <TextView
-                                                    android:id="@+id/readinessCpuSub"
-                                                    style="@style/Text.RebirthRoot.MetricSupport"
-                                                    android:text="limit 4.0" />
-                                            </LinearLayout>
-                                        </LinearLayout>
-
-                                        <com.google.android.material.button.MaterialButton
-                                            android:id="@+id/btnReduceLoad"
-                                            style="@style/Widget.Material3.Button.OutlinedButton"
-                                            android:layout_width="match_parent"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginTop="12dp"
-                                            android:minHeight="48dp"
-                                            android:text="Reduce CPU load"
-                                            android:textAllCaps="false"
-                                            android:visibility="gone" />
-                                    </LinearLayout>
-                                </LinearLayout>
-                            </LinearLayout>
-
                             <!-- Step: exploit -->
                             <LinearLayout
                                 android:id="@+id/stepExploitCard"
@@ -539,12 +374,12 @@
                                         <TextView
                                             android:id="@+id/step3Badge"
                                             style="@style/Widget.RebirthRoot.StepBadge"
-                                            android:text="3" />
+                                            android:text="2" />
 
                                         <TextView
                                             android:id="@+id/step3Title"
                                             style="@style/Text.RebirthRoot.StepTitle"
-                                            android:text="Run the exploit" />
+                                            android:text="Run CVE-2026-143466" />
 
                                         <TextView
                                             android:id="@+id/step3State"
@@ -562,20 +397,54 @@
                                             android:minHeight="56dp"
                                             android:text="Exploit"
                                             android:textAllCaps="false" />
-
-                                        <com.google.android.material.button.MaterialButton
-                                            android:id="@+id/btnExploitAnyway"
-                                            style="@style/Widget.Material3.Button.TextButton"
-                                            android:layout_width="match_parent"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginTop="4dp"
-                                            android:minHeight="48dp"
-                                            android:text="Exploit anyway"
-                                            android:textAllCaps="false"
-                                            android:visibility="gone" />
                                     </LinearLayout>
                                 </LinearLayout>
                             </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Root-session socket holder -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/socketHolderCard"
+                        style="@style/Widget.RebirthRoot.Card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="20dp">
+
+                            <TextView
+                                style="@style/Text.RebirthRoot.CardTitle"
+                                android:text="Keep root alive" />
+
+                            <TextView
+                                android:id="@+id/socketHolderStatus"
+                                style="@style/Text.RebirthRoot.StatusLine"
+                                android:layout_marginTop="8dp"
+                                android:text="Trigger sockets are not held" />
+
+                            <TextView
+                                android:id="@+id/socketHolderDetail"
+                                style="@style/Text.RebirthRoot.BodySmall"
+                                android:layout_marginTop="4dp"
+                                android:text="Stopping Shizuku or turning off USB debugging while root is active can panic the phone. Move the trigger sockets first if you need to do that." />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnSocketHolder"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:minHeight="48dp"
+                                android:text="Move the open trigger sockets to a root-owned holder"
+                                android:textAllCaps="false"
+                                android:textColor="@color/btn_error_text"
+                                app:strokeColor="@color/btn_error_stroke" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -737,7 +606,7 @@
                     <TextView
                         android:id="@+id/aboutExploitText"
                         style="@style/Text.RebirthRoot.Body"
-                        android:text="RebirthRoot is a Shizuku-based front end for an in-memory Android root chain. This X6879 fork supports Nothing Phone 2 (Pong) and Infinix Note 60 5G (X6879) on matching kernels. It has two exploit methods: CVE-2026-143466 (IPV6_ADDRFORM, no boot settle or CPU-load gate) and CVE-2026-143204 (Use-After-Rebirth, 120 s boot-settle + CPU-load gate)." />
+                        android:text="RebirthRoot is a Shizuku-based front end for an in-memory Android root chain. This X6879 fork supports Nothing Phone 2 (Pong) and Infinix Note 60 5G (X6879) on matching kernels with CVE-2026-143466 (IPV6_ADDRFORM Use-After-Rebirth). After root, Keep root alive can move the trigger sockets to a detached uid 0 holder before stopping Shizuku or USB debugging." />
 
                     <TextView
                         android:id="@+id/aboutCreditsText"

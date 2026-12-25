@@ -107,20 +107,20 @@ public class RebirthUserService extends IRebirthService.Stub {
     }
 
     @Override
-    public float getLoad1() {
-        try {
-            String[] parts = readText("/proc/loadavg", 256).trim().split("\\s+");
-            return Float.parseFloat(parts[0]);
-        } catch (Throwable t) {
-            return -1f;
-        }
-    }
-
-    @Override
     public String runShellCommand(String command) {
         if (command == null || command.isEmpty()) return "SHELL_EMPTY";
         if (command.length() > 16384) return "SHELL_TOO_LONG";
         return runCommand(command);
+    }
+
+    @Override
+    public int getPwnPid() {
+        String marker = readText(EngineManager.PWN_PID_PATH, 64).trim();
+        try {
+            return Integer.parseInt(marker);
+        } catch (Throwable ignored) {
+            return -1;
+        }
     }
 
     @Override
@@ -152,7 +152,7 @@ public class RebirthUserService extends IRebirthService.Stub {
         StringBuilder out = new StringBuilder();
         out.append("--- engine service ---\n").append(getIdentity());
         out.append("--- shell checks ---\n");
-        out.append(runCommand("id; getenforce; grep -E '^kmalloc-(1k|2k) |^skbuff_fclone_cache ' /proc/slabinfo 2>&1; ls -l /data/local/tmp/rebirthroot/pwn_stage /data/local/tmp/root_payload 2>&1; cat /proc/sys/kernel/tainted 2>&1"));
+        out.append(runCommand("id; getenforce; grep -E '^kmalloc-(1k|2k) |^skbuff_fclone_cache ' /proc/slabinfo 2>&1; ls -l /data/local/tmp/rebirthroot/pwn_stage /data/local/tmp/rebirthroot/root_payload /data/local/tmp/rebirthroot/socket_holder 2>&1; cat /proc/sys/kernel/tainted 2>&1"));
         return out.toString();
     }
 
@@ -178,8 +178,7 @@ public class RebirthUserService extends IRebirthService.Stub {
     }
 
     @Override
-    public boolean startExploit(String exploitPath, String payloadPath, int passes,
-                                String method) {
+    public boolean startExploit(String exploitPath, String payloadPath) {
         synchronized (lock) {
             if (running && process != null && process.isAlive()) return false;
             File exploit = new File(exploitPath);
@@ -187,6 +186,10 @@ public class RebirthUserService extends IRebirthService.Stub {
             if (!exploit.isFile() || !payload.isFile()) return false;
             if (!exploit.canExecute()) chmodExecutable(exploitPath);
             if (!exploit.canExecute()) return false;
+
+            deleteQuietly(EngineManager.PWN_PID_PATH);
+            deleteQuietly(EngineManager.SOCKET_HOLDER_ACTIVE_PATH);
+            deleteQuietly(EngineManager.SOCKET_HOLDER_ERROR_PATH);
 
             synchronized (logBuffer) {
                 logBuffer.setLength(0);
@@ -205,27 +208,17 @@ public class RebirthUserService extends IRebirthService.Stub {
                 ProcessBuilder builder = new ProcessBuilder(exploitPath);
                 builder.directory(new File("/data/local/tmp"));
                 builder.redirectErrorStream(true);
-                String methodId = RootMethod.fromId(method).id;
                 if (logFileOut != null) {
                     try {
-                        logFileOut.write(("# method=" + methodId
+                        logFileOut.write(("# method=" + RootMethod.ID
                                 + " path=" + exploitPath + "\n")
                                 .getBytes(StandardCharsets.UTF_8));
                         logFileOut.getFD().sync();
                     } catch (Throwable ignored) {
                     }
                 }
-                if (RootMethod.CVE_2026_143466.id.equals(methodId)) {
-                    builder.environment().put("UAR466_SAFE_WAIT_MAP", "1");
-                    builder.environment().put("UAR466_PAYLOAD_PATH", payloadPath);
-                } else {
-                    builder.environment().put("REBIRTH_PASSES",
-                            Integer.toString(clampPasses(passes)));
-                    builder.environment().put("REBIRTH_PAYLOAD_PATH", payloadPath);
-                    builder.environment().put("REBIRTH_MARKER_PATH",
-                            "/data/local/tmp/ROOTED_FLAG");
-                    builder.environment().put("REBIRTH_EXIT_ON_FAIL", "1");
-                }
+                builder.environment().put("UAR466_SAFE_WAIT_MAP", "1");
+                builder.environment().put("UAR466_PAYLOAD_PATH", payloadPath);
                 final Process p = builder.start();
                 process = p;
                 running = true;
@@ -297,10 +290,11 @@ public class RebirthUserService extends IRebirthService.Stub {
         return readText(path, 4096);
     }
 
-    private static int clampPasses(int passes) {
-        if (passes < 1) return 1;
-        if (passes > 8) return 8;
-        return passes;
+    private static void deleteQuietly(String path) {
+        try {
+            new File(path).delete();
+        } catch (Throwable ignored) {
+        }
     }
 
     private static void chmodExecutable(String path) {
