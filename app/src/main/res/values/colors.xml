@@ -1,20 +1,75 @@
 <resources>
-    <color name="bg">#000000</color>
-    <color name="surface">#0A0A0A</color>
-    <color name="surface_high">#141414</color>
-    <color name="stroke">#333333</color>
-    <color name="stroke_strong">#666666</color>
-    <color name="text_primary">#FFFFFF</color>
-    <color name="text_secondary">#D4D4D4</color>
-    <color name="text_muted">#9E9E9E</color>
-    <color name="nothing_red">#D71920</color>
-    <color name="nothing_red_bright">#FF3B45</color>
-    <color name="nothing_red_dim">#4D080C</color>
-    <color name="success_green">#3DDC84</color>
+    <!--
+        Material 3 dark color roles. The scheme is generated from the RebirthRoot
+        red brand seed and kept as explicit role pairs instead of raw hues.
+    -->
+    <color name="primary">#FF8C82</color>
+    <color name="on_primary">#3B0003</color>
+    <color name="primary_container">#A1000A</color>
+    <color name="on_primary_container">#FFDAD5</color>
+
+    <color name="secondary">#E7BDB8</color>
+    <color name="on_secondary">#442926</color>
+    <color name="secondary_container">#5D3F3B</color>
+    <color name="on_secondary_container">#FFDAD6</color>
+
+    <color name="tertiary">#EAC46B</color>
+    <color name="on_tertiary">#3F2E00</color>
+    <color name="tertiary_container">#5A4300</color>
+    <color name="on_tertiary_container">#FFDF9A</color>
+
+    <color name="error">#FFB4AB</color>
+    <color name="on_error">#690005</color>
+    <color name="error_container">#93000A</color>
+    <color name="on_error_container">#FFDAD6</color>
+
+    <!-- App-specific status roles. Always pair with text or iconography. -->
+    <color name="success">#7ADB9E</color>
+    <color name="on_success">#00391C</color>
+    <color name="success_container">#0E4F2C</color>
+    <color name="on_success_container">#A1F5BE</color>
+
+    <color name="surface">#0F0F11</color>
+    <color name="on_surface">#E9E1E1</color>
+    <color name="surface_variant">#524445</color>
+    <color name="on_surface_variant">#CFC2C2</color>
+    <color name="surface_dim">#0F0F11</color>
+    <color name="surface_bright">#353336</color>
+    <color name="surface_container_lowest">#0A0A0C</color>
+    <color name="surface_container_low">#1A191C</color>
+    <color name="surface_container">#201F22</color>
+    <color name="surface_container_high">#2A292C</color>
+    <color name="surface_container_highest">#353336</color>
+
+    <color name="outline">#978E8E</color>
+    <color name="outline_variant">#4D4546</color>
+
+    <color name="surface_inverse">#E9E1E1</color>
+    <color name="on_surface_inverse">#322F30</color>
+    <color name="primary_inverse">#A1000A</color>
+    <color name="scrim">#000000</color>
+
+    <!-- Lowest-emphasis supporting text; still >= 5.4:1 on every app surface. -->
+    <color name="text_muted">#B5A8A9</color>
+
+    <!-- Disabled states for the exploit action, which is styled in code. -->
+    <color name="disabled_container">#2A292C</color>
+    <color name="disabled_content">#8F8889</color>
+
+    <!-- Legacy aliases mapped onto the M3 roles above. -->
+    <color name="bg">@color/surface</color>
+    <color name="surface_high">@color/surface_container_high</color>
+    <color name="stroke">@color/outline_variant</color>
+    <color name="stroke_strong">@color/outline</color>
+    <color name="text_primary">@color/on_surface</color>
+    <color name="text_secondary">@color/on_surface_variant</color>
+    <color name="nothing_red">@color/primary</color>
+    <color name="nothing_red_bright">@color/primary</color>
+    <color name="nothing_red_dim">@color/primary_container</color>
+    <color name="success_green">@color/success</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
-    <color name="step_done_fill">#11291C</color>
-    <color name="terminal_text">#F2F2F2</color>
-    <color name="ic_background">#D71920</color>
-
+    <color name="step_done_fill">@color/success_container</color>
+    <color name="terminal_text">@color/on_surface</color>
+    <color name="ic_background">@color/primary</color>
 </resources>

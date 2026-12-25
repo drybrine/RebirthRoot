@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
+    android:background="@color/surface"
     android:orientation="vertical">
 
     <LinearLayout
@@ -14,918 +14,774 @@
         android:orientation="vertical">
 
         <LinearLayout
+            android:id="@+id/headerGithub"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:contentDescription="RebirthRoot X6879 fork, open GitHub repository"
+            android:focusable="true"
             android:gravity="center_vertical"
+            android:minHeight="64dp"
             android:orientation="horizontal"
-            android:paddingStart="18dp"
-            android:paddingTop="14dp"
-            android:paddingEnd="18dp"
-            android:paddingBottom="12dp">
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp">
 
             <ImageView
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:contentDescription="@null"
+                android:importantForAccessibility="no"
                 android:src="@drawable/ic_flame"
-                app:tint="@color/nothing_red" />
+                app:tint="@color/primary" />
 
             <LinearLayout
-                android:id="@+id/headerGithub"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:contentDescription="RebirthRoot X6879 fork, open GitHub repository"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="44dp"
                 android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="0.02"
-                    android:text="RebirthRoot"
-                    android:textColor="@color/text_primary"
-                    android:textSize="22sp" />
+                    style="@style/Text.RebirthRoot.ScreenTitle"
+                    android:text="RebirthRoot" />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="X6879 fork · drybrine/RebirthRoot"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
+                    style="@style/Text.RebirthRoot.LabelVariant"
+                    android:layout_marginTop="1dp"
+                    android:text="X6879 fork · drybrine/RebirthRoot" />
             </LinearLayout>
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_open_in_new"
+                app:tint="@color/text_secondary" />
         </LinearLayout>
 
         <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:clipToPadding="false"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="16dp"
+            android:fillViewport="true"
             android:scrollbars="none">
 
-            <LinearLayout
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_height="wrap_content">
 
-                <!-- Root status hero -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/statusHero"
-                    android:layout_width="match_parent"
+                <LinearLayout
+                    android:id="@+id/homeContent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    app:cardBackgroundColor="@color/surface"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke_strong"
-                    app:strokeWidth="1dp">
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="28dp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_bias="0.5"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintWidth_max="640dp">
 
-                    <LinearLayout
+                    <!-- Root status hero -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/statusHero"
+                        style="@style/Widget.RebirthRoot.Card.Hero"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
+                        android:layout_height="wrap_content">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="0dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                            android:orientation="vertical"
+                            android:padding="20dp">
 
-                            <View
-                                android:id="@+id/statusDot"
-                                android:layout_width="7dp"
-                                android:layout_height="7dp"
-                                android:background="@drawable/bg_status_dot" />
-
-                            <TextView
-                                style="@style/CardEyebrow"
-                                android:layout_marginStart="6dp"
-                                android:text="Root status" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/rootStatusTitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="Checking…"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="22sp" />
-
-                        <TextView
-                            android:id="@+id/rootStatusDetail"
-                            style="@style/CardBody"
-                            android:layout_marginTop="1dp"
-                            android:text="Detecting root status"
-                            android:textSize="12sp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnUnrootReboot"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:minHeight="44dp"
-                            android:text="Unroot &amp; Reboot"
-                            android:textAllCaps="false"
-                            android:textColor="@color/nothing_red_bright"
-                            android:textSize="12sp"
-                            android:visibility="gone"
-                            app:cornerRadius="14dp"
-                            app:strokeColor="@color/nothing_red" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Exploit method selector -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/methodCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    app:cardBackgroundColor="@color/surface"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke_strong"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            style="@style/CardEyebrow"
-                            android:text="Exploit method" />
-
-                        <FrameLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="56dp"
-                            android:layout_marginTop="8dp">
-
-                            <Spinner
-                                android:id="@+id/spinnerRootMethod"
+                            <LinearLayout
                                 android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:background="@drawable/bg_input"
-                                android:dropDownVerticalOffset="4dp"
-                                android:paddingStart="14dp"
-                                android:paddingEnd="38dp"
-                                android:popupBackground="@drawable/bg_popup"
-                                android:spinnerMode="dropdown" />
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <View
+                                    android:id="@+id/statusDot"
+                                    android:layout_width="10dp"
+                                    android:layout_height="10dp"
+                                    android:background="@drawable/bg_status_dot" />
+
+                                <TextView
+                                    style="@style/Text.RebirthRoot.LabelVariant"
+                                    android:layout_marginStart="8dp"
+                                    android:text="Root status" />
+                            </LinearLayout>
 
                             <TextView
+                                android:id="@+id/rootStatusTitle"
+                                style="@style/Text.RebirthRoot.HeroTitle"
+                                android:layout_marginTop="10dp"
+                                android:text="Checking…" />
+
+                            <TextView
+                                android:id="@+id/rootStatusDetail"
+                                style="@style/Text.RebirthRoot.Body"
+                                android:layout_marginTop="4dp"
+                                android:text="Detecting root status" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnUnrootReboot"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_gravity="end|center_vertical"
-                                android:layout_marginEnd="14dp"
-                                android:clickable="false"
-                                android:focusable="false"
-                                android:importantForAccessibility="no"
-                                android:text="▾"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="16sp" />
-                        </FrameLayout>
+                                android:layout_marginTop="16dp"
+                                android:minHeight="48dp"
+                                android:text="Unroot &amp; Reboot"
+                                android:textAllCaps="false"
+                                android:textColor="@color/btn_error_text"
+                                android:visibility="gone"
+                                app:strokeColor="@color/btn_error_stroke" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
 
-                        <TextView
-                            android:id="@+id/methodDescription"
-                            style="@style/CardBody"
-                            android:layout_marginTop="8dp"
-                            android:text="No boot wait time and no CPU-load gate for this method." />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Root manager selector -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/stepHandoffCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    app:cardBackgroundColor="@color/surface"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke_strong"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
+                    <!-- Setup: exploit method + root manager -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/methodCard"
+                        style="@style/Widget.RebirthRoot.Card"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            style="@style/CardEyebrow"
-                            android:text="Choose root manager" />
+                        android:layout_marginTop="16dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:orientation="vertical">
+                            android:orientation="vertical"
+                            android:padding="20dp">
 
                             <TextView
-                                android:id="@+id/suStatusText"
-                                style="@style/CardBody"
-                                android:layout_marginTop="0dp"
-                                android:text="Detecting…" />
-
-                            <TextView
-                                style="@style/FieldLabel"
-                                android:layout_marginTop="14dp"
-                                android:text="Manager app" />
+                                style="@style/Text.RebirthRoot.CardTitle"
+                                android:text="Exploit method" />
 
                             <FrameLayout
                                 android:layout_width="match_parent"
-                                android:layout_height="48dp"
-                                android:layout_marginTop="6dp">
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:minHeight="56dp">
 
                                 <Spinner
-                                    android:id="@+id/spinnerSuManager"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:background="@drawable/bg_input"
-                                    android:dropDownVerticalOffset="4dp"
-                                    android:paddingStart="14dp"
-                                    android:paddingEnd="38dp"
-                                    android:popupBackground="@drawable/bg_popup"
-                                    android:spinnerMode="dropdown" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_gravity="end|center_vertical"
-                                    android:layout_marginEnd="14dp"
-                                    android:clickable="false"
-                                    android:focusable="false"
-                                    android:importantForAccessibility="no"
-                                    android:text="▾"
-                                    android:textColor="@color/text_secondary"
-                                    android:textSize="16sp" />
-                            </FrameLayout>
-
-                            <LinearLayout
-                                android:id="@+id/suCustomRow"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:background="@drawable/bg_input"
-                                android:clickable="true"
-                                android:focusable="true"
-                                android:foreground="?attr/selectableItemBackground"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal"
-                                android:paddingStart="12dp"
-                                android:paddingTop="10dp"
-                                android:paddingEnd="6dp"
-                                android:paddingBottom="10dp"
-                                android:visibility="gone">
+                                    android:id="@+id/spinnerRootMethod"
+                                    style="@style/Widget.RebirthRoot.Spinner" />
 
                                 <ImageView
-                                    android:id="@+id/suCustomIcon"
-                                    android:layout_width="36dp"
-                                    android:layout_height="36dp"
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_gravity="end|center_vertical"
+                                    android:layout_marginEnd="16dp"
+                                    android:clickable="false"
                                     android:contentDescription="@null"
-                                    android:scaleType="centerInside"
-                                    android:src="@drawable/ic_flame" />
+                                    android:focusable="false"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_expand_more"
+                                    app:tint="@color/text_secondary" />
+                            </FrameLayout>
+
+                            <TextView
+                                android:id="@+id/methodDescription"
+                                style="@style/Text.RebirthRoot.BodySmall"
+                                android:layout_marginTop="8dp"
+                                android:text="No boot wait time and no CPU-load gate for this method." />
+
+                            <View
+                                style="@style/Widget.RebirthRoot.Divider"
+                                android:layout_marginTop="20dp" />
+
+                            <LinearLayout
+                                android:id="@+id/stepHandoffCard"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="20dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    style="@style/Text.RebirthRoot.CardTitle"
+                                    android:text="Root manager" />
+
+                                <TextView
+                                    android:id="@+id/suStatusText"
+                                    style="@style/Text.RebirthRoot.Body"
+                                    android:layout_marginTop="6dp"
+                                    android:text="Detecting…" />
+
+                                <TextView
+                                    style="@style/Text.RebirthRoot.FieldLabel"
+                                    android:layout_marginTop="16dp"
+                                    android:text="Manager app" />
+
+                                <FrameLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:minHeight="56dp">
+
+                                    <Spinner
+                                        android:id="@+id/spinnerSuManager"
+                                        style="@style/Widget.RebirthRoot.Spinner" />
+
+                                    <ImageView
+                                        android:layout_width="24dp"
+                                        android:layout_height="24dp"
+                                        android:layout_gravity="end|center_vertical"
+                                        android:layout_marginEnd="16dp"
+                                        android:clickable="false"
+                                        android:contentDescription="@null"
+                                        android:focusable="false"
+                                        android:importantForAccessibility="no"
+                                        android:src="@drawable/ic_expand_more"
+                                        app:tint="@color/text_secondary" />
+                                </FrameLayout>
 
                                 <LinearLayout
-                                    android:layout_width="0dp"
+                                    android:id="@+id/suCustomRow"
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="12dp"
-                                    android:layout_weight="1"
-                                    android:orientation="vertical">
+                                    android:layout_marginTop="12dp"
+                                    android:background="@drawable/bg_custom_app"
+                                    android:clickable="true"
+                                    android:clipToOutline="true"
+                                    android:focusable="true"
+                                    android:foreground="?attr/selectableItemBackground"
+                                    android:gravity="center_vertical"
+                                    android:minHeight="64dp"
+                                    android:orientation="horizontal"
+                                    android:paddingStart="12dp"
+                                    android:paddingTop="8dp"
+                                    android:paddingEnd="8dp"
+                                    android:paddingBottom="8dp"
+                                    android:visibility="gone">
 
-                                    <TextView
-                                        android:id="@+id/suCustomName"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:ellipsize="end"
-                                        android:fontFamily="sans-serif-medium"
-                                        android:singleLine="true"
-                                        android:text="No app selected"
-                                        android:textColor="@color/text_primary"
-                                        android:textSize="13sp" />
+                                    <ImageView
+                                        android:id="@+id/suCustomIcon"
+                                        android:layout_width="36dp"
+                                        android:layout_height="36dp"
+                                        android:contentDescription="@null"
+                                        android:importantForAccessibility="no"
+                                        android:scaleType="centerInside"
+                                        android:src="@drawable/ic_flame"
+                                        app:tint="@color/text_muted" />
 
-                                    <TextView
-                                        android:id="@+id/suCustomPackageText"
-                                        android:layout_width="match_parent"
+                                    <LinearLayout
+                                        android:layout_width="0dp"
                                         android:layout_height="wrap_content"
-                                        android:layout_marginTop="1dp"
-                                        android:ellipsize="middle"
-                                        android:singleLine="true"
-                                        android:text="Choose an installed app"
-                                        android:textColor="@color/text_secondary"
-                                        android:textSize="11sp" />
+                                        android:layout_marginStart="12dp"
+                                        android:layout_weight="1"
+                                        android:orientation="vertical">
+
+                                        <TextView
+                                            android:id="@+id/suCustomName"
+                                            style="@style/Text.RebirthRoot.ListTitle"
+                                            android:ellipsize="end"
+                                            android:singleLine="true"
+                                            android:text="No app selected" />
+
+                                        <TextView
+                                            android:id="@+id/suCustomPackageText"
+                                            style="@style/Text.RebirthRoot.ListSupport"
+                                            android:layout_marginTop="2dp"
+                                            android:ellipsize="middle"
+                                            android:singleLine="true"
+                                            android:text="Choose an installed app" />
+                                    </LinearLayout>
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnSuPick"
+                                        style="@style/Widget.Material3.Button.TextButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:minWidth="0dp"
+                                        android:minHeight="48dp"
+                                        android:paddingStart="12dp"
+                                        android:paddingEnd="12dp"
+                                        android:text="Change"
+                                        android:textAllCaps="false" />
                                 </LinearLayout>
 
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/btnSuPick"
-                                    style="@style/Widget.Material3.Button.TextButton"
-                                    android:layout_width="wrap_content"
+                                <TextView
+                                    style="@style/Text.RebirthRoot.BodySmall"
+                                    android:layout_marginTop="12dp"
+                                    android:text="Root is assigned automatically after a successful exploit when a manager is selected." />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Guided steps -->
+                    <TextView
+                        style="@style/Text.RebirthRoot.SectionHeader"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginTop="24dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_marginBottom="8dp"
+                        android:text="Root steps" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/stepsCard"
+                        style="@style/Widget.RebirthRoot.Card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="20dp">
+
+                            <!-- Step: Shizuku -->
+                            <LinearLayout
+                                android:id="@+id/stepShizukuCard"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:minWidth="0dp"
-                                    android:minHeight="44dp"
-                                    android:paddingStart="10dp"
-                                    android:paddingEnd="10dp"
-                                    android:text="Change"
-                                    android:textAllCaps="false"
-                                    android:textColor="@color/nothing_red_bright"
-                                    android:textSize="13sp" />
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:id="@+id/step1Badge"
+                                        style="@style/Widget.RebirthRoot.StepBadge"
+                                        android:text="1" />
+
+                                    <TextView
+                                        style="@style/Text.RebirthRoot.StepTitle"
+                                        android:text="Shizuku access" />
+
+                                    <TextView
+                                        android:id="@+id/step1State"
+                                        style="@style/Text.RebirthRoot.StepState"
+                                        android:text="Checking…" />
+                                </LinearLayout>
+
+                                <LinearLayout style="@style/Widget.RebirthRoot.StepBody">
+
+                                    <TextView
+                                        android:id="@+id/shizukuStatus"
+                                        style="@style/Text.RebirthRoot.BodyOnSurface"
+                                        android:text="Checking…" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnShizukuAccess"
+                                        style="@style/Widget.Material3.Button.TonalButton"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="12dp"
+                                        android:minHeight="48dp"
+                                        android:text="Allow"
+                                        android:textAllCaps="false" />
+                                </LinearLayout>
                             </LinearLayout>
 
-                            <TextView
-                                style="@style/CardBody"
-                                android:layout_marginTop="12dp"
-                                android:text="Root is assigned automatically after a successful exploit when a manager is selected." />
+                            <!-- Step: readiness -->
+                            <LinearLayout
+                                android:id="@+id/readinessCard"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical">
+
+                                <View
+                                    style="@style/Widget.RebirthRoot.Divider"
+                                    android:layout_marginTop="20dp" />
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="20dp"
+                                    android:orientation="vertical">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+
+                                        <TextView
+                                            android:id="@+id/step2Badge"
+                                            style="@style/Widget.RebirthRoot.StepBadge"
+                                            android:text="2" />
+
+                                        <TextView
+                                            android:id="@+id/step2Title"
+                                            style="@style/Text.RebirthRoot.StepTitle"
+                                            android:text="Device readiness" />
+
+                                        <TextView
+                                            android:id="@+id/step2State"
+                                            style="@style/Text.RebirthRoot.StepState"
+                                            android:text="Checking…" />
+                                    </LinearLayout>
+
+                                    <LinearLayout style="@style/Widget.RebirthRoot.StepBody">
+
+                                        <TextView
+                                            android:id="@+id/exploitReadiness"
+                                            style="@style/Text.RebirthRoot.StatusLine"
+                                            android:text="Checking phone readiness…" />
+
+                                        <TextView
+                                            android:id="@+id/exploitReadinessDetail"
+                                            style="@style/Text.RebirthRoot.BodySmall"
+                                            android:layout_marginTop="4dp"
+                                            android:text="Checking boot time and CPU load…" />
+
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="14dp"
+                                            android:background="@drawable/bg_metric_strip"
+                                            android:baselineAligned="false"
+                                            android:orientation="horizontal">
+
+                                            <LinearLayout
+                                                android:layout_width="0dp"
+                                                android:layout_height="wrap_content"
+                                                android:layout_weight="1"
+                                                android:orientation="vertical"
+                                                android:padding="14dp">
+
+                                                <TextView
+                                                    style="@style/Text.RebirthRoot.MetricLabel"
+                                                    android:text="Boot settle" />
+
+                                                <TextView
+                                                    android:id="@+id/readinessBootValue"
+                                                    style="@style/Text.RebirthRoot.MetricValue"
+                                                    android:layout_marginTop="4dp"
+                                                    android:text="0s" />
+
+                                                <TextView
+                                                    android:id="@+id/readinessBootSub"
+                                                    style="@style/Text.RebirthRoot.MetricSupport"
+                                                    android:text="120s required" />
+                                            </LinearLayout>
+
+                                            <View
+                                                android:layout_width="1dp"
+                                                android:layout_height="64dp"
+                                                android:layout_gravity="center_vertical"
+                                                android:background="@color/outline_variant" />
+
+                                            <LinearLayout
+                                                android:layout_width="0dp"
+                                                android:layout_height="wrap_content"
+                                                android:layout_weight="1"
+                                                android:orientation="vertical"
+                                                android:padding="14dp">
+
+                                                <TextView
+                                                    style="@style/Text.RebirthRoot.MetricLabel"
+                                                    android:text="CPU load" />
+
+                                                <TextView
+                                                    android:id="@+id/readinessCpuValue"
+                                                    style="@style/Text.RebirthRoot.MetricValue"
+                                                    android:layout_marginTop="4dp"
+                                                    android:text="—" />
+
+                                                <TextView
+                                                    android:id="@+id/readinessCpuSub"
+                                                    style="@style/Text.RebirthRoot.MetricSupport"
+                                                    android:text="limit 4.0" />
+                                            </LinearLayout>
+                                        </LinearLayout>
+
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/btnReduceLoad"
+                                            style="@style/Widget.Material3.Button.OutlinedButton"
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="12dp"
+                                            android:minHeight="48dp"
+                                            android:text="Reduce CPU load"
+                                            android:textAllCaps="false"
+                                            android:visibility="gone" />
+                                    </LinearLayout>
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <!-- Step: exploit -->
+                            <LinearLayout
+                                android:id="@+id/stepExploitCard"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical">
+
+                                <View
+                                    style="@style/Widget.RebirthRoot.Divider"
+                                    android:layout_marginTop="20dp" />
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="20dp"
+                                    android:orientation="vertical">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+
+                                        <TextView
+                                            android:id="@+id/step3Badge"
+                                            style="@style/Widget.RebirthRoot.StepBadge"
+                                            android:text="3" />
+
+                                        <TextView
+                                            android:id="@+id/step3Title"
+                                            style="@style/Text.RebirthRoot.StepTitle"
+                                            android:text="Run the exploit" />
+
+                                        <TextView
+                                            android:id="@+id/step3State"
+                                            style="@style/Text.RebirthRoot.StepState"
+                                            android:text="Waiting" />
+                                    </LinearLayout>
+
+                                    <LinearLayout style="@style/Widget.RebirthRoot.StepBody">
+
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/btnExploit"
+                                            style="@style/Widget.Material3.Button"
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:minHeight="56dp"
+                                            android:text="Exploit"
+                                            android:textAllCaps="false" />
+
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/btnExploitAnyway"
+                                            style="@style/Widget.Material3.Button.TextButton"
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="4dp"
+                                            android:minHeight="48dp"
+                                            android:text="Exploit anyway"
+                                            android:textAllCaps="false"
+                                            android:visibility="gone" />
+                                    </LinearLayout>
+                                </LinearLayout>
+                            </LinearLayout>
                         </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                    </com.google.android.material.card.MaterialCardView>
 
-                <TextView
-                    style="@style/CardEyebrow"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginTop="20dp"
-                    android:layout_marginBottom="8dp"
-                    android:text="Steps" />
+                    <!-- Device information -->
+                    <TextView
+                        style="@style/Text.RebirthRoot.SectionHeader"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginTop="24dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_marginBottom="8dp"
+                        android:text="Device info" />
 
-                <!-- Step: Shizuku -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/stepShizukuCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:cardBackgroundColor="@color/surface"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke_strong"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/deviceInfoCard"
+                        style="@style/Widget.RebirthRoot.Card"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
+                        android:layout_height="wrap_content">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/step1Badge"
-                                style="@style/StepBadge"
-                                android:text="1" />
-
-                            <TextView
-                                style="@style/StepTitle"
-                                android:text="Shizuku access" />
-
-                            <TextView
-                                android:id="@+id/step1State"
-                                style="@style/StepState"
-                                android:text="Checking…" />
-                        </LinearLayout>
-
-                        <LinearLayout style="@style/StepBody">
-
-                            <TextView
-                                android:id="@+id/shizukuStatus"
-                                style="@style/CardBody"
-                                android:layout_marginTop="0dp"
-                                android:text="Checking…" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnShizukuAccess"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="10dp"
-                                android:minHeight="44dp"
-                                android:text="Allow"
-                                android:textAllCaps="false"
-                                android:textColor="@color/nothing_red_bright"
-                                android:textSize="13sp"
-                                app:cornerRadius="14dp"
-                                app:strokeColor="@color/nothing_red" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Step: readiness -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/readinessCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    app:cardBackgroundColor="@color/surface"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke_strong"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/step2Badge"
-                                style="@style/StepBadge"
-                                android:text="2" />
-
-                            <TextView
-                                android:id="@+id/step2Title"
-                                style="@style/StepTitle"
-                                android:text="Device readiness" />
-
-                            <TextView
-                                android:id="@+id/step2State"
-                                style="@style/StepState"
-                                android:text="Checking…" />
-                        </LinearLayout>
-
-                        <LinearLayout style="@style/StepBody">
-
-                            <TextView
-                                android:id="@+id/exploitReadiness"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="sans-serif-medium"
-                                android:text="Checking phone readiness…"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="15sp" />
-
-                            <TextView
-                                android:id="@+id/exploitReadinessDetail"
-                                style="@style/CardBody"
-                                android:text="Checking boot time and CPU load…"
-                                android:textColor="@color/text_muted" />
+                            android:orientation="vertical"
+                            android:padding="20dp">
 
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="12dp"
-                                android:baselineAligned="false"
-                                android:orientation="horizontal">
+                                android:orientation="horizontal"
+                                android:paddingTop="6dp"
+                                android:paddingBottom="6dp">
 
-                                <com.google.android.material.card.MaterialCardView
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_weight="1"
-                                    app:cardBackgroundColor="@color/surface_high"
-                                    app:cardCornerRadius="14dp"
-                                    app:cardElevation="0dp"
-                                    app:strokeColor="@color/stroke_strong"
-                                    app:strokeWidth="1dp">
+                                <TextView
+                                    style="@style/Text.RebirthRoot.RowLabel"
+                                    android:text="Model" />
 
-                                    <LinearLayout
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:orientation="vertical"
-                                        android:padding="12dp">
-
-                                        <TextView
-                                            style="@style/FieldLabel"
-                                            android:text="Boot settle" />
-
-                                        <TextView
-                                            android:id="@+id/readinessBootValue"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginTop="4dp"
-                                            android:fontFamily="sans-serif-medium"
-                                            android:text="0s"
-                                            android:textColor="@color/text_primary"
-                                            android:textSize="22sp" />
-
-                                        <TextView
-                                            android:id="@+id/readinessBootSub"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginTop="1dp"
-                                            android:text="120s required"
-                                            android:textColor="@color/text_muted"
-                                            android:textSize="10sp" />
-                                    </LinearLayout>
-                                </com.google.android.material.card.MaterialCardView>
-
-                                <com.google.android.material.card.MaterialCardView
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="10dp"
-                                    android:layout_weight="1"
-                                    app:cardBackgroundColor="@color/surface_high"
-                                    app:cardCornerRadius="14dp"
-                                    app:cardElevation="0dp"
-                                    app:strokeColor="@color/stroke_strong"
-                                    app:strokeWidth="1dp">
-
-                                    <LinearLayout
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:orientation="vertical"
-                                        android:padding="12dp">
-
-                                        <TextView
-                                            style="@style/FieldLabel"
-                                            android:text="CPU load" />
-
-                                        <TextView
-                                            android:id="@+id/readinessCpuValue"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginTop="4dp"
-                                            android:fontFamily="sans-serif-medium"
-                                            android:text="—"
-                                            android:textColor="@color/text_primary"
-                                            android:textSize="22sp" />
-
-                                        <TextView
-                                            android:id="@+id/readinessCpuSub"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginTop="1dp"
-                                            android:text="limit 4.0"
-                                            android:textColor="@color/text_muted"
-                                            android:textSize="10sp" />
-                                    </LinearLayout>
-                                </com.google.android.material.card.MaterialCardView>
+                                <TextView
+                                    android:id="@+id/deviceModel"
+                                    style="@style/Text.RebirthRoot.RowValue"
+                                    android:text="—" />
                             </LinearLayout>
 
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:paddingTop="6dp"
+                                android:paddingBottom="6dp">
+
+                                <TextView
+                                    style="@style/Text.RebirthRoot.RowLabel"
+                                    android:text="Android" />
+
+                                <TextView
+                                    android:id="@+id/deviceAndroid"
+                                    style="@style/Text.RebirthRoot.RowValue"
+                                    android:text="—" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:paddingTop="6dp"
+                                android:paddingBottom="6dp">
+
+                                <TextView
+                                    style="@style/Text.RebirthRoot.RowLabel"
+                                    android:text="Kernel" />
+
+                                <TextView
+                                    android:id="@+id/deviceKernel"
+                                    style="@style/Text.RebirthRoot.RowValueMono"
+                                    android:text="—" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:paddingTop="6dp"
+                                android:paddingBottom="6dp">
+
+                                <TextView
+                                    style="@style/Text.RebirthRoot.RowLabel"
+                                    android:text="ABI" />
+
+                                <TextView
+                                    android:id="@+id/deviceAbi"
+                                    style="@style/Text.RebirthRoot.RowValue"
+                                    android:text="—" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:paddingTop="6dp"
+                                android:paddingBottom="6dp">
+
+                                <TextView
+                                    style="@style/Text.RebirthRoot.RowLabel"
+                                    android:text="SELinux" />
+
+                                <TextView
+                                    android:id="@+id/deviceSelinux"
+                                    style="@style/Text.RebirthRoot.RowValue"
+                                    android:text="—" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:paddingTop="6dp"
+                                android:paddingBottom="6dp">
+
+                                <TextView
+                                    style="@style/Text.RebirthRoot.RowLabel"
+                                    android:text="Profile" />
+
+                                <TextView
+                                    android:id="@+id/deviceProfile"
+                                    style="@style/Text.RebirthRoot.RowValue"
+                                    android:text="Checking…" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/deviceProfileDetail"
+                                style="@style/Text.RebirthRoot.BodySmallMuted"
+                                android:layout_marginStart="88dp"
+                                android:layout_marginTop="2dp"
+                                android:text="" />
+
+                            <View
+                                style="@style/Widget.RebirthRoot.Divider"
+                                android:layout_marginTop="14dp" />
+
                             <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnReduceLoad"
+                                android:id="@+id/btnDeviceSurvey"
                                 style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="10dp"
-                                android:minHeight="44dp"
-                                android:text="Reduce CPU load"
-                                android:textAllCaps="false"
-                                android:textColor="@color/text_primary"
-                                android:textSize="13sp"
-                                android:visibility="gone"
-                                app:cornerRadius="14dp"
-                                app:strokeColor="@color/stroke_strong" />
+                                android:layout_marginTop="12dp"
+                                android:minHeight="48dp"
+                                android:text="Copy device survey"
+                                android:textAllCaps="false" />
                         </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                    </com.google.android.material.card.MaterialCardView>
 
-                <!-- Step: exploit -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/stepExploitCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    app:cardBackgroundColor="@color/surface"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke_strong"
-                    app:strokeWidth="1dp">
+                    <!-- About -->
+                    <TextView
+                        style="@style/Text.RebirthRoot.SectionHeader"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginTop="24dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_marginBottom="8dp"
+                        android:text="About" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <TextView
+                        android:id="@+id/aboutExploitText"
+                        style="@style/Text.RebirthRoot.Body"
+                        android:text="RebirthRoot is a Shizuku-based front end for an in-memory Android root chain. This X6879 fork supports Nothing Phone 2 (Pong) and Infinix Note 60 5G (X6879) on matching kernels. It has two exploit methods: CVE-2026-143466 (IPV6_ADDRFORM, no boot settle or CPU-load gate) and CVE-2026-143204 (Use-After-Rebirth, 120 s boot-settle + CPU-load gate)." />
+
+                    <TextView
+                        android:id="@+id/aboutCreditsText"
+                        style="@style/Text.RebirthRoot.BodySmall"
+                        android:layout_marginTop="12dp"
+                        android:text="Fork: drybrine/RebirthRoot. Upstream: xplicit-dev/RebirthRoot. Trigger research and public PoC: Hyunwoo Kim (@v4bel), V4bel/UAR. Runtime: Shizuku. SU handoff: KernelSU / BakaSU (ReSukiSU)." />
+
+                    <TextView
+                        android:id="@+id/aboutRepoText"
+                        style="@style/Text.RebirthRoot.BodySmall"
+                        android:layout_marginTop="12dp"
+                        android:text="Repository: github.com/drybrine/RebirthRoot" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAboutGithub"
+                        style="@style/Widget.Material3.Button.TextButton.Icon"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
+                        android:layout_marginTop="8dp"
+                        android:minHeight="48dp"
+                        android:text="Open GitHub repository"
+                        android:textAllCaps="false"
+                        app:icon="@drawable/ic_open_in_new"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconTint="@color/primary" />
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/step3Badge"
-                                style="@style/StepBadge"
-                                android:text="3" />
-
-                            <TextView
-                                android:id="@+id/step3Title"
-                                style="@style/StepTitle"
-                                android:text="Run the exploit" />
-
-                            <TextView
-                                android:id="@+id/step3State"
-                                style="@style/StepState"
-                                android:text="Waiting" />
-                        </LinearLayout>
-
-                        <LinearLayout style="@style/StepBody">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnExploit"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="sans-serif-medium"
-                                android:minHeight="54dp"
-                                android:text="Exploit"
-                                android:textAllCaps="false"
-                                android:textColor="@color/white"
-                                android:textSize="16sp"
-                                app:backgroundTint="@color/nothing_red"
-                                app:cornerRadius="16dp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnExploitAnyway"
-                                style="@style/Widget.Material3.Button.TextButton"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:minHeight="44dp"
-                                android:text="Exploit anyway"
-                                android:textAllCaps="false"
-                                android:textColor="@color/nothing_red_bright"
-                                android:textSize="13sp"
-                                android:visibility="gone" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    style="@style/CardEyebrow"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginTop="20dp"
-                    android:layout_marginBottom="8dp"
-                    android:text="Info" />
-
-                <!-- Device information -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/deviceInfoCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:cardBackgroundColor="@color/surface"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke_strong"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="11dp">
-
-                        <TextView
-                            style="@style/CardEyebrow"
-                            android:text="Device info" />
-
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="76dp"
-                                android:layout_height="wrap_content"
-                                android:text="Model"
-                                android:textColor="@color/text_muted"
-                                android:textSize="11sp" />
-
-                            <TextView
-                                android:id="@+id/deviceModel"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="—"
-                                android:textColor="@color/text_primary"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="76dp"
-                                android:layout_height="wrap_content"
-                                android:text="Android"
-                                android:textColor="@color/text_muted"
-                                android:textSize="11sp" />
-
-                            <TextView
-                                android:id="@+id/deviceAndroid"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="—"
-                                android:textColor="@color/text_primary"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="76dp"
-                                android:layout_height="wrap_content"
-                                android:text="Kernel"
-                                android:textColor="@color/text_muted"
-                                android:textSize="11sp" />
-
-                            <TextView
-                                android:id="@+id/deviceKernel"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:fontFamily="monospace"
-                                android:lineSpacingExtra="1dp"
-                                android:text="—"
-                                android:textColor="@color/text_primary"
-                                android:textSize="10sp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="76dp"
-                                android:layout_height="wrap_content"
-                                android:text="ABI"
-                                android:textColor="@color/text_muted"
-                                android:textSize="11sp" />
-
-                            <TextView
-                                android:id="@+id/deviceAbi"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="—"
-                                android:textColor="@color/text_primary"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="76dp"
-                                android:layout_height="wrap_content"
-                                android:text="SELinux"
-                                android:textColor="@color/text_muted"
-                                android:textSize="11sp" />
-
-                            <TextView
-                                android:id="@+id/deviceSelinux"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="—"
-                                android:textColor="@color/text_primary"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="76dp"
-                                android:layout_height="wrap_content"
-                                android:text="Profile"
-                                android:textColor="@color/text_muted"
-                                android:textSize="11sp" />
-
-                            <TextView
-                                android:id="@+id/deviceProfile"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="Checking…"
-                                android:textColor="@color/text_primary"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/deviceProfileDetail"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text=""
-                            android:textColor="@color/text_muted"
-                            android:textSize="10sp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnDeviceSurvey"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="7dp"
-                            android:minHeight="44dp"
-                            android:text="Copy device survey"
-                            android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
-                            android:textSize="12sp"
-                            app:cornerRadius="14dp"
-                            app:strokeColor="@color/stroke_strong" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- About -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    app:cardBackgroundColor="@color/surface"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/stroke_strong"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            style="@style/CardEyebrow"
-                            android:text="About" />
-
-                        <TextView
-                            android:id="@+id/aboutExploitText"
-                            style="@style/CardBody"
-                            android:layout_marginTop="10dp"
-                            android:text="RebirthRoot is a Shizuku-based front end for an in-memory Android root chain. This X6879 fork supports Nothing Phone 2 (Pong) and Infinix Note 60 5G (X6879) on matching kernels. It has two exploit methods: CVE-2026-143466 (IPV6_ADDRFORM, no boot settle or CPU-load gate) and CVE-2026-143204 (Use-After-Rebirth, 120 s boot-settle + CPU-load gate)."
-                            android:textColor="@color/text_primary" />
-
-                        <TextView
-                            android:id="@+id/aboutCreditsText"
-                            style="@style/CardBody"
-                            android:layout_marginTop="10dp"
-                            android:text="Fork: drybrine/RebirthRoot. Upstream: xplicit-dev/RebirthRoot. Trigger research and public PoC: Hyunwoo Kim (@v4bel), V4bel/UAR. Runtime: Shizuku. SU handoff: KernelSU / BakaSU (ReSukiSU)." />
-
-                        <TextView
-                            android:id="@+id/aboutRepoText"
-                            style="@style/CardBody"
-                            android:layout_marginTop="10dp"
-                            android:text="Repository: github.com/drybrine/RebirthRoot"
-                            android:textColor="@color/text_secondary" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAboutGithub"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:minHeight="44dp"
-                            android:text="Open GitHub repository"
-                            android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
-                            android:textSize="13sp"
-                            app:cornerRadius="14dp"
-                            app:strokeColor="@color/stroke_strong" />
-
-                        <TextView
-                            android:id="@+id/aboutDisclaimer"
-                            style="@style/CardBody"
-                            android:layout_marginTop="12dp"
-                            android:text="For learning and owned-device testing only. Rooting voids warranty and may erase data."
-                            android:textColor="@color/text_muted"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
+                    <TextView
+                        android:id="@+id/aboutDisclaimer"
+                        style="@style/Text.RebirthRoot.BodySmallMuted"
+                        android:layout_marginTop="16dp"
+                        android:text="For learning and owned-device testing only. Rooting voids warranty and may erase data." />
+                </LinearLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
         </ScrollView>
     </LinearLayout>
 
+    <!-- Exploit log -->
     <LinearLayout
         android:id="@+id/terminalContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@color/bg"
+        android:background="@color/surface"
         android:orientation="vertical"
         android:visibility="gone">
 
@@ -934,40 +790,33 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="6dp"
+            android:paddingStart="8dp"
             android:paddingTop="8dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="4dp">
+            android:paddingBottom="8dp">
 
             <ImageButton
                 android:id="@+id/btnTerminalBack"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Back"
-                android:padding="10dp"
+                android:padding="12dp"
                 android:src="@drawable/ic_arrow_back"
                 app:tint="@color/text_primary" />
 
             <TextView
+                style="@style/Text.RebirthRoot.ScreenTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:layout_weight="1"
-                android:fontFamily="sans-serif-medium"
-                android:text="Exploit"
-                android:textColor="@color/text_primary"
-                android:textSize="17sp" />
+                android:text="Exploit log" />
 
             <TextView
                 android:id="@+id/terminalStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:maxLines="1"
-                android:text="Running"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
+                style="@style/Widget.RebirthRoot.StatusPill"
+                android:text="Running" />
         </LinearLayout>
 
         <ScrollView
@@ -977,21 +826,16 @@
             android:layout_weight="1"
             android:clipToPadding="false"
             android:fillViewport="true"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
             android:scrollbars="none">
 
             <TextView
                 android:id="@+id/terminalLog"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_terminal"
-                android:fontFamily="monospace"
-                android:lineSpacingExtra="2dp"
-                android:padding="12dp"
-                android:textColor="@color/terminal_text"
-                android:textIsSelectable="true"
-                android:textSize="11sp" />
+                style="@style/Widget.RebirthRoot.TerminalLog"
+                android:textIsSelectable="true" />
         </ScrollView>
 
         <LinearLayout
@@ -999,7 +843,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="16dp"
-            android:paddingTop="6dp"
+            android:paddingTop="8dp"
             android:paddingEnd="16dp"
             android:paddingBottom="16dp">
 
@@ -1007,11 +851,11 @@
                 android:id="@+id/terminalResult"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:fontFamily="sans-serif-medium"
+                android:layout_marginBottom="12dp"
+                android:accessibilityHeading="true"
                 android:text="Success"
-                android:textColor="@color/success_green"
-                android:textSize="18sp"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge.Emphasized"
+                android:textColor="@color/success"
                 android:visibility="gone" />
 
             <LinearLayout
@@ -1025,40 +869,34 @@
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="12dp"
                     android:layout_weight="1"
                     android:minHeight="52dp"
-                    android:text="Copy Logs"
+                    android:text="Copy logs"
                     android:textAllCaps="false"
-                    android:textColor="@color/nothing_red_bright"
-                    android:textSize="15sp"
-                    android:visibility="gone"
-                    app:cornerRadius="16dp"
-                    app:strokeColor="@color/nothing_red" />
+                    android:visibility="gone" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnDone"
+                    style="@style/Widget.Material3.Button"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:minHeight="52dp"
                     android:text="Done"
                     android:textAllCaps="false"
-                    android:textColor="@color/white"
-                    android:textSize="15sp"
-                    android:visibility="gone"
-                    app:backgroundTint="@color/nothing_red"
-                    app:cornerRadius="16dp" />
+                    android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Root terminal -->
     <LinearLayout
         android:id="@+id/rootTerminalContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@color/bg"
+        android:background="@color/surface"
         android:orientation="vertical"
         android:visibility="gone">
 
@@ -1067,39 +905,33 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="18dp"
-            android:paddingTop="14dp"
-            android:paddingEnd="18dp"
-            android:paddingBottom="4dp">
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp">
 
             <TextView
+                style="@style/Text.RebirthRoot.ScreenTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:fontFamily="sans-serif-medium"
-                android:text="Root terminal"
-                android:textColor="@color/text_primary"
-                android:textSize="19sp" />
+                android:text="Root terminal" />
 
             <TextView
                 android:id="@+id/rootTerminalStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
+                style="@style/Widget.RebirthRoot.StatusPill"
                 android:text="uid 0 · local shell"
-                android:textColor="@color/success_green"
-                android:textSize="11sp" />
+                android:textColor="@color/success" />
         </LinearLayout>
 
         <TextView
+            style="@style/Text.RebirthRoot.BodySmall"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="18dp"
-            android:paddingEnd="18dp"
-            android:paddingBottom="6dp"
-            android:text="Tap the terminal and type a command. Quick commands are above. Each command uses a fresh shell. Long-press the output to copy."
-            android:textColor="@color/text_muted"
-            android:textSize="11sp" />
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
+            android:text="Tap the terminal and type a command. Quick commands are above. Each command uses a fresh shell. Long-press the output to copy." />
 
         <HorizontalScrollView
             android:layout_width="match_parent"
@@ -1115,63 +947,33 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCmdId"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minHeight="44dp"
-                    android:text="id"
-                    android:textAllCaps="false"
-                    android:textSize="12sp" />
+                    style="@style/Widget.RebirthRoot.QuickCommand"
+                    android:text="id" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCmdGetprop"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minHeight="44dp"
-                    android:text="getprop"
-                    android:textAllCaps="false"
-                    android:textSize="12sp" />
+                    style="@style/Widget.RebirthRoot.QuickCommand"
+                    android:text="getprop" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCmdGetenforce"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minHeight="44dp"
-                    android:text="getenforce"
-                    android:textAllCaps="false"
-                    android:textSize="12sp" />
+                    style="@style/Widget.RebirthRoot.QuickCommand"
+                    android:text="getenforce" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCmdUname"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minHeight="44dp"
-                    android:text="uname -a"
-                    android:textAllCaps="false"
-                    android:textSize="12sp" />
+                    style="@style/Widget.RebirthRoot.QuickCommand"
+                    android:text="uname -a" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCmdBootState"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minHeight="44dp"
-                    android:text="boot state"
-                    android:textAllCaps="false"
-                    android:textSize="12sp" />
+                    style="@style/Widget.RebirthRoot.QuickCommand"
+                    android:text="boot state" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCmdClear"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minHeight="44dp"
-                    android:text="clear"
-                    android:textAllCaps="false"
-                    android:textSize="12sp" />
+                    style="@style/Widget.RebirthRoot.QuickCommand"
+                    android:text="clear" />
             </LinearLayout>
         </HorizontalScrollView>
 
@@ -1182,26 +984,19 @@
             android:layout_weight="1"
             android:clipToPadding="false"
             android:fillViewport="true"
-            android:paddingStart="12dp"
-            android:paddingTop="6dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="6dp"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
             android:scrollbars="none">
 
             <TextView
                 android:id="@+id/rootTerminalLog"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_terminal"
+                style="@style/Widget.RebirthRoot.TerminalLog"
                 android:clickable="true"
                 android:focusable="false"
                 android:focusableInTouchMode="false"
-                android:fontFamily="monospace"
-                android:lineSpacingExtra="2dp"
-                android:longClickable="true"
-                android:padding="12dp"
-                android:textColor="@color/terminal_text"
-                android:textSize="11sp" />
+                android:longClickable="true" />
         </ScrollView>
 
         <EditText
@@ -1219,46 +1014,12 @@
             android:singleLine="true" />
     </LinearLayout>
 
-    <LinearLayout
+    <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomTabs"
+        style="@style/Widget.Material3.BottomNavigationView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface"
-        android:orientation="vertical">
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/stroke" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/tabHome"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="48dp"
-                android:text="Home"
-                android:textAllCaps="false"
-                android:textSize="13sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/tabRootTerminal"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="48dp"
-                android:text="Root terminal"
-                android:textAllCaps="false"
-                android:textSize="13sp"
-                android:visibility="gone" />
-        </LinearLayout>
-    </LinearLayout>
+        android:visibility="gone"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/bottom_nav" />
 </LinearLayout>

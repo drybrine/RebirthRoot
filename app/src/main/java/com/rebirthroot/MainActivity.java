@@ -23,9 +23,9 @@ import android.text.TextWatcher;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -37,7 +37,6 @@ import android.widget.ArrayAdapter;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -49,8 +48,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.rebirthroot.databinding.ActivityMainBinding;
 
 import java.text.Collator;
@@ -136,6 +137,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean handoffInProgress;
     private String handoffNote = "";
     private boolean surveyRunning;
+    private boolean syncingTabs;
 
     private String suManagerId = "auto";
     private String suCustomPackage = "";
@@ -155,6 +157,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         b = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         ViewCompat.setOnApplyWindowInsetsListener(b.getRoot(), (view, windowInsets) -> {
@@ -246,7 +249,7 @@ public class MainActivity extends AppCompatActivity {
     private void renderDeviceProfile() {
         DeviceProfile profile = DeviceProfile.current();
         int green = ContextCompat.getColor(this, R.color.success_green);
-        int red = ContextCompat.getColor(this, R.color.nothing_red_bright);
+        int red = ContextCompat.getColor(this, R.color.error);
         int primary = ContextCompat.getColor(this, R.color.text_primary);
         b.deviceProfile.setTextColor(primary);
         if (profile == null) {
@@ -330,7 +333,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showSurveyDialog(String text) {
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle("RebirthRoot device survey")
                 .setMessage(text)
                 .setNegativeButton("Close", null)
@@ -351,8 +354,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupSuManagerUi() {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, SuManagerSupport.LABELS);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                R.layout.item_spinner_simple, R.id.spinnerItemText, SuManagerSupport.LABELS);
+        adapter.setDropDownViewResource(R.layout.item_spinner_dropdown);
         b.spinnerSuManager.setAdapter(adapter);
         b.spinnerSuManager.setSelection(SuManagerSupport.indexOf(suManagerId), false);
         updateCustomRowVisibility();
@@ -430,13 +433,22 @@ public class MainActivity extends AppCompatActivity {
         b.btnAboutGithub.setOnClickListener(v ->
                 openUrl(REPO_URL));
         b.btnDeviceSurvey.setOnClickListener(v -> collectDeviceSurvey());
-        b.tabHome.setOnClickListener(v -> {
-            if (b.terminalContainer.getVisibility() == View.VISIBLE
-                    || b.rootTerminalContainer.getVisibility() == View.VISIBLE) {
-                showHome();
+        b.bottomTabs.setOnItemSelectedListener(item -> {
+            if (syncingTabs) return true;
+            int id = item.getItemId();
+            if (id == R.id.tabHome) {
+                if (b.terminalContainer.getVisibility() == View.VISIBLE
+                        || b.rootTerminalContainer.getVisibility() == View.VISIBLE) {
+                    showHome();
+                }
+                return true;
             }
+            if (id == R.id.tabRootTerminal) {
+                showRootTerminal();
+                return true;
+            }
+            return false;
         });
-        b.tabRootTerminal.setOnClickListener(v -> showRootTerminal());
         b.rootTerminalTyping.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -685,7 +697,7 @@ public class MainActivity extends AppCompatActivity {
         }
         b.terminalResult.setText(success ? "Success" : "Failed");
         b.terminalResult.setTextColor(ContextCompat.getColor(this,
-                success ? R.color.success_green : R.color.nothing_red_bright));
+                success ? R.color.success_green : R.color.error));
         b.terminalResult.setVisibility(View.VISIBLE);
         b.btnCopyLogs.setVisibility(View.VISIBLE);
         b.btnDone.setVisibility(success ? View.VISIBLE : View.GONE);
@@ -714,7 +726,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void confirmUnrootAndReboot() {
-        new AlertDialog.Builder(this)
+        new MaterialAlertDialogBuilder(this)
                 .setTitle("Unroot & reboot?")
                 .setMessage("Reboot the phone and clear the in-memory root, loaded KernelSU module and permissive SELinux state.")
                 .setNegativeButton("Cancel", null)
@@ -878,8 +890,10 @@ public class MainActivity extends AppCompatActivity {
         View content = LayoutInflater.from(this).inflate(R.layout.dialog_su_app_picker, null);
         EditText search = content.findViewById(R.id.appPickerSearch);
         ListView list = content.findViewById(R.id.appPickerList);
+        TextView empty = content.findViewById(R.id.appPickerEmpty);
         SuAppPickerAdapter adapter = new SuAppPickerAdapter(loadInstalledApps());
         list.setAdapter(adapter);
+        empty.setVisibility(adapter.getCount() == 0 ? View.VISIBLE : View.GONE);
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
@@ -887,10 +901,11 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void afterTextChanged(Editable s) {
                 adapter.filter(s.toString());
+                empty.setVisibility(adapter.getCount() == 0 ? View.VISIBLE : View.GONE);
             }
         });
 
-        final AlertDialog dialog = new AlertDialog.Builder(this)
+        final AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle("Select SU manager")
                 .setView(content)
                 .setNegativeButton("Cancel", null)
@@ -907,7 +922,8 @@ public class MainActivity extends AppCompatActivity {
         dialog.show();
         Window window = dialog.getWindow();
         if (window != null) {
-            int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.92f);
+            int width = Math.min(
+                    (int) (getResources().getDisplayMetrics().widthPixels * 0.92f), dp(560));
             window.setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT);
         }
     }
@@ -964,7 +980,7 @@ public class MainActivity extends AppCompatActivity {
     private void renderExploitReadiness() {
         int green = ContextCompat.getColor(this, R.color.success_green);
         int neutral = ContextCompat.getColor(this, R.color.text_secondary);
-        int red = ContextCompat.getColor(this, R.color.nothing_red_bright);
+        int red = ContextCompat.getColor(this, R.color.error);
         int primary = ContextCompat.getColor(this, R.color.text_primary);
         DeviceProfile profile = DeviceProfile.current();
         boolean waitGated = rootMethod.requiresBootSettle;
@@ -1082,7 +1098,7 @@ public class MainActivity extends AppCompatActivity {
                 "• Boot settle: " + bootSeconds + " / 120 s\n" +
                 "• CPU load: " + loadText + "\n\n" +
                 "This root method is timing-sensitive. Higher CPU load and a busy boot reduce the chance of success. Starting now may fail and require a reboot.";
-        new AlertDialog.Builder(this)
+        new MaterialAlertDialogBuilder(this)
                 .setTitle("Exploit anyway?")
                 .setMessage(message)
                 .setNegativeButton("Cancel", null)
@@ -1129,12 +1145,12 @@ public class MainActivity extends AppCompatActivity {
         b.btnExploit.setEnabled(active);
         b.btnExploit.setText(viewing ? "View Terminal" : "Exploit");
         b.btnExploit.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this,
-                active ? R.color.nothing_red : R.color.surface_high)));
+                active ? R.color.primary : R.color.disabled_container)));
         b.btnExploit.setTextColor(ContextCompat.getColor(this,
-                active ? R.color.white : R.color.text_secondary));
-        b.btnExploit.setStrokeWidth(active ? 0 : dp(1.5f));
+                active ? R.color.on_primary : R.color.disabled_content));
+        b.btnExploit.setStrokeWidth(active ? 0 : dp(1f));
         b.btnExploit.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this,
-                active ? R.color.nothing_red : R.color.stroke)));
+                active ? R.color.primary : R.color.outline_variant)));
         DeviceProfile profile = DeviceProfile.current();
         boolean canExploitAnyway = rootMethod.requiresBootSettle
                 && readinessChecked && !readyToExploit
@@ -1208,11 +1224,11 @@ public class MainActivity extends AppCompatActivity {
         int stateColor;
         if (done) {
             badgeBg = R.drawable.bg_step_done;
-            badgeText = R.color.success_green;
+            badgeText = R.color.on_success_container;
             stateColor = R.color.success_green;
         } else if (active) {
             badgeBg = R.drawable.bg_step_active;
-            badgeText = R.color.white;
+            badgeText = R.color.on_primary;
             stateColor = R.color.text_secondary;
         } else {
             badgeBg = R.drawable.bg_step_idle;
@@ -1322,7 +1338,7 @@ public class MainActivity extends AppCompatActivity {
     private void renderTerminalStatus() {
         if (b.terminalContainer.getVisibility() != View.VISIBLE) return;
         int green = ContextCompat.getColor(this, R.color.success_green);
-        int red = ContextCompat.getColor(this, R.color.nothing_red_bright);
+        int red = ContextCompat.getColor(this, R.color.error);
         int neutral = ContextCompat.getColor(this, R.color.text_secondary);
         if (runDone) {
             b.terminalStatus.setText(runSuccess ? "Success" : "Failed");
@@ -1390,14 +1406,15 @@ public class MainActivity extends AppCompatActivity {
         // Until root is active, Home is the only tab, so the whole bar is hidden.
         boolean exploitLogOpen = b.terminalContainer.getVisibility() == View.VISIBLE;
         b.bottomTabs.setVisibility(rootDetected && !exploitLogOpen ? View.VISIBLE : View.GONE);
-        b.tabRootTerminal.setVisibility(rootDetected ? View.VISIBLE : View.GONE);
+        MenuItem rootTab = b.bottomTabs.getMenu().findItem(R.id.tabRootTerminal);
+        if (rootTab != null) rootTab.setVisible(rootDetected);
         boolean rootOpen = b.rootTerminalContainer.getVisibility() == View.VISIBLE;
-        b.tabHome.setTextColor(ContextCompat.getColor(this,
-                rootOpen ? R.color.text_secondary : R.color.nothing_red_bright));
-        b.tabRootTerminal.setTextColor(ContextCompat.getColor(this,
-                rootOpen ? R.color.nothing_red_bright : R.color.text_secondary));
-        b.tabHome.setTypeface(null, rootOpen ? Typeface.NORMAL : Typeface.BOLD);
-        b.tabRootTerminal.setTypeface(null, rootOpen ? Typeface.BOLD : Typeface.NORMAL);
+        int wantedTab = rootOpen ? R.id.tabRootTerminal : R.id.tabHome;
+        if (b.bottomTabs.getSelectedItemId() != wantedTab) {
+            syncingTabs = true;
+            b.bottomTabs.setSelectedItemId(wantedTab);
+            syncingTabs = false;
+        }
     }
 
     private void hideKeyboard() {
@@ -1645,7 +1662,7 @@ public class MainActivity extends AppCompatActivity {
 
     private CharSequence colorizeTerminal(String text) {
         SpannableStringBuilder ssb = new SpannableStringBuilder(text);
-        int red = ContextCompat.getColor(this, R.color.nothing_red_bright);
+        int red = ContextCompat.getColor(this, R.color.error);
         int green = ContextCompat.getColor(this, R.color.success_green);
         int neutral = ContextCompat.getColor(this, R.color.text_secondary);
         int start = 0;
@@ -1737,44 +1754,17 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public View getView(int position, View convertView, ViewGroup parent) {
             AppEntry entry = getItem(position);
-            LinearLayout row = new LinearLayout(MainActivity.this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(4), dp(8), dp(4), dp(8));
-            row.setMinimumHeight(dp(56));
-            TypedValue tv = new TypedValue();
-            getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
-            if (tv.resourceId != 0) row.setBackgroundResource(tv.resourceId);
-
-            ImageView icon = new ImageView(MainActivity.this);
-            icon.setLayoutParams(new LinearLayout.LayoutParams(dp(38), dp(38)));
-            icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            View row = convertView;
+            if (row == null) {
+                row = LayoutInflater.from(parent.getContext())
+                        .inflate(R.layout.item_su_app, parent, false);
+            }
+            ImageView icon = row.findViewById(R.id.appIcon);
+            TextView name = row.findViewById(R.id.appName);
+            TextView pkg = row.findViewById(R.id.appPackage);
             icon.setImageDrawable(entry.info.loadIcon(getPackageManager()));
-            row.addView(icon);
-
-            LinearLayout texts = new LinearLayout(MainActivity.this);
-            texts.setOrientation(LinearLayout.VERTICAL);
-            texts.setLayoutParams(new LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            texts.setPadding(dp(12), 0, 0, 0);
-
-            TextView name = new TextView(MainActivity.this);
             name.setText(entry.label);
-            name.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.text_primary));
-            name.setTextSize(15);
-            name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-            name.setSingleLine(true);
-            name.setEllipsize(TextUtils.TruncateAt.END);
-            texts.addView(name);
-
-            TextView pkg = new TextView(MainActivity.this);
             pkg.setText(entry.info.packageName);
-            pkg.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.text_secondary));
-            pkg.setTextSize(11);
-            pkg.setSingleLine(true);
-            pkg.setEllipsize(TextUtils.TruncateAt.END);
-            texts.addView(pkg);
-            row.addView(texts);
             return row;
         }
     }
@@ -1786,30 +1776,27 @@ public class MainActivity extends AppCompatActivity {
 
         @Override
         public View getView(int position, View convertView, ViewGroup parent) {
+            return inflateMethodRow(convertView, parent, position,
+                    R.layout.item_root_method_selected);
+        }
+
+        @Override
+        public View getDropDownView(int position, View convertView, ViewGroup parent) {
+            return inflateMethodRow(convertView, parent, position,
+                    R.layout.item_root_method_dropdown);
+        }
+
+        private View inflateMethodRow(View convertView, ViewGroup parent, int position,
+                                      int layoutRes) {
+            View row = convertView;
+            if (row == null) {
+                row = LayoutInflater.from(parent.getContext()).inflate(layoutRes, parent, false);
+            }
             RootMethod method = getItem(position);
-            LinearLayout row = new LinearLayout(MainActivity.this);
-            row.setOrientation(LinearLayout.VERTICAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(4), dp(5), dp(4), dp(5));
-            row.setMinimumHeight(dp(44));
-
-            TextView title = new TextView(MainActivity.this);
+            TextView title = row.findViewById(R.id.rootMethodTitle);
+            TextView tagline = row.findViewById(R.id.rootMethodTagline);
             title.setText(method.shortName);
-            title.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.text_primary));
-            title.setTextSize(14);
-            title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-            title.setSingleLine(true);
-            title.setEllipsize(TextUtils.TruncateAt.END);
-            row.addView(title);
-
-            TextView tagline = new TextView(MainActivity.this);
             tagline.setText(method.tagline);
-            tagline.setTextColor(ContextCompat.getColor(MainActivity.this,
-                    R.color.text_secondary));
-            tagline.setTextSize(11);
-            tagline.setSingleLine(true);
-            tagline.setEllipsize(TextUtils.TruncateAt.END);
-            row.addView(tagline);
             return row;
         }
     }
